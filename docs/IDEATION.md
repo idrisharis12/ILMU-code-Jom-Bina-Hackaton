@@ -1,50 +1,48 @@
 # Ideation & Problem Selection — Team 6ix7even
 
-Built specifically around the **ILMUcode: Jom Bina** rubric:
-- **40% Working Product** — Live, reliable, zero broken flows
-- **30% Real-World Usefulness** — One real person actually used it this week, with proof
-- **20% Creativity** — Sharp, original angle on a real everyday friction point
-- **10% Demo & Presentation** — Clean 2-minute walkthrough
+Built specifically around the **ILMUcode: Jom Bina** rubric (`Section 10`) and **PDPA / Real User rules (`Section 16`)**:
+- **40% Working Product** — Live, reliable, zero broken flows (kept online through 14 Dec)
+- **30% Real-World Usefulness** — One real person (`18+`) outside the team actually used it this week, with prior consent & proof
+- **20% Creativity** — Sharp, original angle that avoids cloning the 3 generic banner examples
+- **10% Demo & Presentation** — Clean <=2-minute walkthrough
 
 ---
 
-## 1. Target-User Filter (Lock by Day 2 — 2 Dec)
+## 1. Mandatory T&Cs Compliance Guardrails (`Section 16`)
 
-Before writing app code, the chosen person and problem must pass all 4 checks:
+Every candidate concept must satisfy these hard legal/compliance gates before we write code:
 
-1. **Immediate access:** You can message or meet them today, put a live link on their phone by **Dec 4**, and get honest feedback before **Dec 7**.
-2. **Real frequency this week:** The pain happens multiple times between **1 and 7 Dec**, not once a year, so genuine usage proof is easy to capture.
-3. **Zero-friction adoption:** Works in a mobile browser via a simple link (no app-store install, no heavy onboarding).
-4. **Clear before/after proof:** You can capture a real screenshot, photo, or quote showing how it replaced their messy chat, paper slip, or broken spreadsheet.
-
----
-
-## 2. Judge Playtesting Rule (Protects the 40% Score)
-
-Judges will test the live URL between **9 and 14 Dec**. Never force them to create an account or risk corrupting your real user's data:
-
-- Include a prominent **"Try Demo Mode"** button on the landing screen pre-seeded with realistic Malaysian sample data.
-- Keep the real user's workspace separated (e.g., via a private link/PIN or separate room ID) while letting judges exercise every core action freely.
+1. **Zero sensitive personal data (`Section 16.2`):** Do **NOT** collect or store **health/medical data, financial account details (bank numbers / DuitNow account info), religious data, or identity card (IC) numbers**. Stick strictly to operational data (items, quantities, schedules, equipment tags, nicknames/initials).
+2. **Adult (`18+`) Real User (`Section 16.4`):** Choose an adult Real User (uni peer, committee officer, adult family member, local vendor) so no parent/guardian consent form is required.
+3. **Consent before testing (`Section 16.1`):** Inform the Real User about the hackathon and screenshot their written agreement *before* they use the app or appear in proof/video (see template in [docs/TERMS_AND_CONDITIONS.md](TERMS_AND_CONDITIONS.md)).
+4. **Built with ILMUcode + Third-Party Credits (`Sections 8.2, 9.4`):** Build using ILMUcode and document every third-party library/API/host in `README.md`.
 
 ---
 
-## 3. Candidate Problem Spaces ("Someone You Know")
+## 2. Target-User Filter & Judge Playtest Rule
 
-| # | Person You Know | Everyday Friction | Focused v1 Fix | Hosting Fit |
-| :---: | :--- | :--- | :--- | :--- |
-| 1 | **Family home baker / kuih or food seller** | Orders and payment screenshots get buried in WhatsApp chats | Paste WhatsApp order messages -> structured batch tally, pickup slots, paid/unpaid toggle, and one-tap summary reply | Railway (DB) or GitHub Pages (localStorage + shareable link) |
-| 2 | **Uni club / society committee** | Equipment loans, room bookings, or event duty rosters fall out of sync | Mobile check-out/check-in tracker with QR item tags, borrower due dates, and WhatsApp reminder text generator | Railway |
-| 3 | **Futsal / badminton group organizer** | Chasing who is in, splitting court + shuttle fees, and tracking who paid | One-link match RSVP + auto per-player split calculator + DuitNow QR display + paid status board | Railway |
-| 4 | **Uncle/aunty gerai, café, or sundry shop** | Realizing key ingredients or items ran out only when customers ask | Big-button mobile restock tapper (BM/EN) that builds a daily supplier WhatsApp order list in seconds | GitHub Pages or Railway |
-| 5 | **Freelance tutor / part-time coach** | Losing track of student attendance, replacement classes, and monthly fees | Simple student session punch-card with shareable parent progress/fee link | Railway |
-| 6 | **Housemates / hostel roommates** | Splitting Wi-Fi/utility bills, chore turns, or parcel pickups turns awkward | Shared house board with bill split tally, rotating duty schedule, and one-tap nudge copy | Railway |
+- **Immediate access (Lock by 2 Dec):** Reachable today, experiences the friction multiple times this week, and can use a mobile browser link with zero app-store install.
+- **No network-effect trap:** Delivers instant value to **one person** on Day 1 without requiring 10 other people to sign up first.
+- **Judge Playtesting Mode (Protects 40% + AI-Assisted Review in `Section 11.1`):** Include a prominent **"Try Demo Mode"** button pre-seeded with realistic Malaysian sample data so both human judges and automated review tools can test every feature immediately without touching the Real User's workspace.
+
+---
+
+## 3. Top 5 T&Cs-Compliant Project Ideas (Zero Sensitive Data)
+
+| # | Concept | Real User (`18+`) | Everyday Friction | Focused v1 Fix (100% PDPA-Clean) | Hosting Fit |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| 1 | **TangkapOrder** | Home baker, campus food runner, or club merch pre-order handler | Buyers ignore order forms and text messy Manglish/BM orders in WhatsApp (*"nak 2 box esok petang pickup kolej"*) | Paste raw WhatsApp order messages -> structured **kitchen/merch prep batch tally**, pickup slot board, and 1-tap WhatsApp confirmation reply (item counts & nicknames only — no bank accounts) | GitHub Pages or Railway |
+| 2 | **PinjamLab (GearCheck)** | Uni club / society / lab equipment officer (media, robotics, cybersec, sports) | Cameras, HDMI cables, extension cords, and hardware kits go missing in group chats | Tap/QR item checkout & return tracker with borrower nickname, due time, condition note, and 1-tap WhatsApp overdue reminder copy | Railway |
+| 3 | **StokGerai (TutupKedai)** | Family stall, campus kiosk, or sundry shop operator | Exhausted at closing time with wet/oily hands; forgets what ran low until morning Pasar run | Hold one button and speak (or quick-tap) in BM/Manglish -> structures a tickable **morning Pasar / supplier restock list** ready to forward on WhatsApp (pure inventory counts) | GitHub Pages or Railway |
+| 4 | **ShiftKrew** | Event booth director, café supervisor, or residential college coordinator | Collecting committee/crew availability in WhatsApp and resolving clashes manually in Excel | Paste crew free/busy texts -> generates a conflict-free **shift/duty roster**, mobile schedule view, and 1-tap swap request text (schedules & nicknames only) | Railway or GitHub Pages |
+| 5 | **KelasLog** | Adult/peer academic, coding, or music tutor | Losing track of topics covered, homework modules, and replacement slots across students | 2-tap session & topic logger that updates a read-only **Progress & Makeup Slot Link** using student initials/nicknames only (zero under-18 PII, IC, or bank info) | Railway |
 
 ---
 
 ## 4. Selected Concept (To Be Locked in Issue #1)
 
-- **Who it is for (1 line):** _TBD — lock in Issue #1_
+- **Who it is for (1 line, 18+):** _TBD — lock in Issue #1_
 - **Core frustration:** _TBD_
-- **v1 MVP workflow (must ship by Dec 4):** _TBD_
-- **Proof plan (screenshot / photo / quote):** _TBD_
-- **Stack & Host:** _TBD (GitHub Pages or Railway)_
+- **v1 MVP workflow (must ship by Thu 3 / Fri 4 Dec):** _TBD_
+- **Consent & Proof plan (`Section 16.1–16.2`):** _TBD_
+- **Stack, ILMUcode usage & Host:** _TBD (GitHub Pages or Railway)_

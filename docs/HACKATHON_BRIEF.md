@@ -92,3 +92,18 @@ Any web host is permitted as long as judges can access the live URL for playtest
 | :--- | :--- | :--- | :--- |
 | **GitHub Pages** | Free permanently | Static / stateless (no DB or backend API calls) | Lightweight client-side tools, localStorage/URL-state apps |
 | **Railway** | Free starter tier (limited monthly usage) | Database hosting + backend/API execution | Multi-user apps needing persistent storage or external integrations |
+
+---
+
+## 7. T&Cs & Submission Form Update (Visvar, YTL AI Labs — 2 Dec 2026)
+
+Official Terms PDF archived at [docs/reference/ILMUcode-Jom-Bina-Terms-of-Competition.pdf](reference/ILMUcode-Jom-Bina-Terms-of-Competition.pdf) (see [docs/TERMS_AND_CONDITIONS.md](TERMS_AND_CONDITIONS.md) for the full breakdown).
+
+- **Building (`Sections 8.2–8.3, 9.4`):** Must be made using **ILMUcode**. Other tools, libraries, and services are allowed if credited. Substantial code must be written between **1 Dec and the submission deadline** (commit history may be reviewed).
+- **Submission Cutoff (`Section 9.1`):** **Tue, 8 Dec 2026 at 11:59 AM MYT** on `https://hackathon.ilmu.ai`:
+  - **Work Link:** Live URL where judges can access and use the Build (mobile apps: downloadable build + install steps).
+  - **Demo Video:** Max **2 minutes**, showing the Build working.
+  - **Project Description:** Public GitHub repo link (commit history intact) + Real User proof (short screen recording, screenshots, or statement).
+- **Live Uptime (`Section 9.2`):** Keep the live URL working until **14 Dec 2026** (and until **Finals Day** if Top 10).
+- **Real User Consent & Privacy (`Section 16`):** Tell the Real User it is for the hackathon and get their clear agreement *before* they use the Build or appear in the submission. Do **not** collect sensitive personal data (health, financial account, religious, or IC information), and do not show anyone's personal data in video/proof without clear agreement.
+- **Reconciled Prize Pool (`Section 12.1`):** RM2,500 cash + **RM50,000 ILMUcode credits** (`RM20k / RM10k / RM6k / RM2k`) + **Internship offer** (1st) and **Internship interviews** (2nd–10th).
