@@ -768,8 +768,13 @@ body {
   }
 
   .stage-column {
-    height: 56vh;
-    min-height: 360px;
+    height: 58vh;
+    min-height: 390px;
+  }
+
+  .stage-hud-top {
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   .instrument-deck {
