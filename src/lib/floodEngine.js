@@ -273,3 +273,22 @@ export function estimateForecastSurge({
     riskLabel,
   };
 }
+
+/**
+ * Evaluate Kuala Lumpur SMART Tunnel operational storm-diversion mode (Modes 1–4)
+ * from simulated Klang/Ampang surge depth and 24h rainfall.
+ */
+export function evaluateSmartTunnelMode(waterDepthM = 0, rain24hMm = 0) {
+  const depth = Math.max(0, Number(waterDepthM) || 0);
+  const rain = Math.max(0, Number(rain24hMm) || 0);
+  if (depth >= 1.2 || rain >= 140) {
+    return { mode: 4, label: 'Mode 4 · Full Storm Closure', trafficOpen: false, color: '#ef4444' };
+  }
+  if (depth >= 0.7 || rain >= 85) {
+    return { mode: 3, label: 'Mode 3 · Tunnel Closed, Diverting', trafficOpen: false, color: '#f97316' };
+  }
+  if (depth >= 0.3 || rain >= 40) {
+    return { mode: 2, label: 'Mode 2 · Bypass Active, Traffic Open', trafficOpen: true, color: '#f59e0b' };
+  }
+  return { mode: 1, label: 'Mode 1 · Fair Weather', trafficOpen: true, color: '#22c55e' };
+}

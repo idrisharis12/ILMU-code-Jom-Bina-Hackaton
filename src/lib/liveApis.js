@@ -142,11 +142,13 @@ export async function fetchHydroForecast(lat, lon) {
 
 /**
  * Search any Malaysian address, taman, or postcode using OpenStreetMap Nominatim.
+ * Defaults to bounding inside Selangor, W.P. Kuala Lumpur & Putrajaya (Klang Valley) first.
  */
-export async function geocodeMalaysia(query) {
+export async function geocodeMalaysia(query, { boundedToKV = true } = {}) {
   const cleaned = String(query || '').trim();
   if (cleaned.length < 2) return [];
-  const url = `https://nominatim.openstreetmap.org/search?countrycodes=my&format=jsonv2&limit=5&q=${encodeURIComponent(cleaned)}`;
+  const viewbox = boundedToKV ? '&viewbox=101.20,3.55,101.98,2.72&bounded=1' : '';
+  const url = `https://nominatim.openstreetmap.org/search?countrycodes=my&format=jsonv2&limit=6${viewbox}&q=${encodeURIComponent(cleaned)}`;
   const data = await fetchJsonWithTimeout(url);
   if (!Array.isArray(data)) return [];
   return data.map((item) => ({
