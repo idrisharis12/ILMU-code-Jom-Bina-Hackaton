@@ -1,0 +1,19 @@
+{
+  "name": "banjirsim-3d-monsoonguard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "BanjirSim 3D (MonsoonGuard MY) — Hyper-local 3D monsoon flood, doorstep breach, and barrier specification simulator for Malaysian households, campuses, and local councils.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/floodEngine.test.mjs"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

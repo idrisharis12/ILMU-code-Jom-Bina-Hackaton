@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BanjirSim 3D · MonsoonGuard MY — Hyper-Local Flood &amp; Doorstep Breach Simulator</title>
+    <meta
+      name="description"
+      content="Interactive 3D Malaysian monsoon flood & doorstep breach simulator grounded in live METMalaysia warnings, Copernicus DEM elevation, and Open-Meteo river discharge."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div>
+            <h1>BanjirSim 3D</h1>
+            <p class="brand-sub" data-i18n="tagline">Malaysian doorstep flood &amp; elevation simulator</p>
+          </div>
+        </div>
+
+        <div class="search-wrap">
+          <form id="searchForm" class="search-form" autocomplete="off">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Search Malaysian address or postcode (e.g. 40400, Kajang)"
+              aria-label="Search Malaysian address or postcode"
+            />
+            <button type="submit" class="btn btn-quiet" data-i18n="searchBtn">Pin</button>
+          </form>
+          <div id="searchResults" class="search-results" hidden></div>
+        </div>
+
+        <div class="topbar-actions">
+          <select id="presetSelect" class="select-control" aria-label="Select Malaysian location preset"></select>
+          <button id="gpsBtn" type="button" class="btn btn-quiet" data-i18n="myGps">My GPS</button>
+          <button id="benchmarkBtn" type="button" class="btn btn-quiet" data-i18n="benchmarkBtn">Dec 2021 &amp; A/B</button>
+          <div class="lang-toggle" role="group" aria-label="Language">
+            <button type="button" class="lang-btn active" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="bm">BM</button>
+          </div>
+        </div>
+      </header>
+
+      <div id="metBanner" class="met-banner" role="status">
+        <span class="met-dot" aria-hidden="true"></span>
+        <span id="metBannerText">Loading live METMalaysia advisories from data.gov.my…</span>
+      </div>
+
+      <main class="workspace">
+        <section class="stage-column" aria-label="3D flood elevation viewport">
+          <div id="viewport3d" class="viewport-3d"></div>
+
+          <div class="stage-hud-top">
+            <div class="location-pill">
+              <strong id="activePlaceName">Taman Sri Muda, Seksyen 25, Shah Alam</strong>
+              <span id="activeMetaLine" class="mono-meta">10.0 m ASL · Live DEM</span>
+            </div>
+            <div class="camera-group" role="group" aria-label="Camera views">
+              <button type="button" class="cam-btn" data-cam="doorstep" data-i18n="camDoorstep">Doorstep</button>
+              <button type="button" class="cam-btn active" data-cam="neighborhood" data-i18n="camBlock">Neighborhood</button>
+              <button type="button" class="cam-btn" data-cam="topographic" data-i18n="camTopo">Topographic</button>
+            </div>
+          </div>
+
+          <!-- Signature Vertical JPS Flood Staff Gauge (Kayu Tolok Aras Air) -->
+          <aside class="staff-gauge" aria-label="Floodwater depth gauge">
+            <div class="gauge-readout">
+              <span class="gauge-label" data-i18n="waterRise">Water rise</span>
+              <strong id="gaugeDepthValue" class="mono-big">+1.20 m</strong>
+              <span id="gaugeSeverityPill" class="severity-badge sev-evacuate">Evacuate</span>
+            </div>
+            <div class="gauge-track-wrap">
+              <div class="gauge-ticks" aria-hidden="true">
+                <span>2.5m</span>
+                <span>2.0m</span>
+                <span>1.5m</span>
+                <span>1.0m</span>
+                <span>0.5m</span>
+                <span>0.0m</span>
+              </div>
+              <input
+                id="waterSlider"
+                class="vertical-slider"
+                type="range"
+                min="0"
+                max="2.5"
+                step="0.05"
+                value="1.2"
+                aria-label="Simulated flood water depth in meters"
+              />
+            </div>
+          </aside>
+
+          <div class="stage-hud-bottom">
+            <div class="quick-depths" role="group" aria-label="Quick depth presets">
+              <button type="button" class="chip" data-depth="0.00">0.00 m Dry</button>
+              <button type="button" class="chip" data-depth="0.30">+0.30 m Doorstep</button>
+              <button type="button" class="chip" data-depth="0.60">+0.60 m Car Float</button>
+              <button type="button" class="chip" data-depth="1.20">+1.20 m Surge</button>
+              <button type="button" class="chip" data-depth="1.85">+1.85 m Sri Muda '21</button>
+              <button id="simForecastBtn" type="button" class="chip chip-accent" data-i18n="simForecast">
+                Simulate 72h Forecast
+              </button>
+            </div>
+            <div id="hydroTelemetry" class="hydro-telemetry mono-meta">
+              72h Rain: — mm · River Qmax: — m³/s
+            </div>
+          </div>
+        </section>
+
+        <aside class="instrument-deck" aria-label="Breach analysis and defense specifications">
+          <nav class="mode-tabs" role="tablist" aria-label="Simulation mode">
+            <button type="button" class="mode-tab active" data-mode="doorstep" role="tab" aria-selected="true" data-i18n="modeDoorstep">
+              Doorstep Breach
+            </button>
+            <button type="button" class="mode-tab" data-mode="campus" role="tab" aria-selected="false" data-i18n="modeCampus">
+              Campus Drill
+            </button>
+            <button type="button" class="mode-tab" data-mode="council" role="tab" aria-selected="false" data-i18n="modeCouncil">
+              Council Triage
+            </button>
+          </nav>
+
+          <div class="deck-scroll">
+            <!-- Doorstep & Real-User Calibration Section -->
+            <section id="doorstepSection" class="deck-block">
+              <div class="block-head">
+                <h2 data-i18n="calibrateTitle">Calibrate your property</h2>
+                <span class="subtle-note" data-i18n="savedLocally">Stored in browser only</span>
+              </div>
+              <div class="cal-grid">
+                <label class="cal-field">
+                  <span><span data-i18n="porchHeight">Car porch step</span> <strong id="porchVal" class="mono-inline">15 cm</strong></span>
+                  <input id="porchInput" type="range" min="5" max="45" step="5" value="15" />
+                </label>
+                <label class="cal-field">
+                  <span><span data-i18n="doorHeight">Front doorstep</span> <strong id="doorVal" class="mono-inline">30 cm</strong></span>
+                  <input id="doorInput" type="range" min="15" max="75" step="5" value="30" />
+                </label>
+                <label class="cal-field">
+                  <span><span data-i18n="socketHeight">Wall sockets / DB</span> <strong id="socketVal" class="mono-inline">45 cm</strong></span>
+                  <input id="socketInput" type="range" min="25" max="120" step="5" value="45" />
+                </label>
+                <label class="cal-field">
+                  <span><span data-i18n="gateWidth">Gate / entry width</span> <strong id="gateVal" class="mono-inline">3.2 m</strong></span>
+                  <input id="gateInput" type="range" min="1.0" max="6.0" step="0.2" value="3.2" />
+                </label>
+              </div>
+            </section>
+
+            <!-- Campus Drill Info Block -->
+            <section id="campusSection" class="deck-block" hidden>
+              <div class="block-head">
+                <h2 data-i18n="campusTitle">APU Campus flood drill</h2>
+                <span class="subtle-note">Smart Mobility &amp; Evacuation</span>
+              </div>
+              <p class="body-copy" id="campusSummaryText">
+                Models ground-floor lab/lift lobby thresholds along the campus spine and routes students to the elevated Level 3+ concourse.
+              </p>
+              <ul id="campusChecklist" class="status-list"></ul>
+            </section>
+
+            <!-- Council Triage Block -->
+            <section id="councilSection" class="deck-block" hidden>
+              <div class="block-head">
+                <h2 data-i18n="councilTitle">Municipal triage (MBSA / MBPJ)</h2>
+                <span id="councilAuthority" class="subtle-note">MBSA (Shah Alam)</span>
+              </div>
+              <label class="cal-field full-span">
+                <span>
+                  <span data-i18n="drainBlockage">Monsoon drain (longkang) silt blockage</span>
+                  <strong id="blockageVal" class="mono-inline">20%</strong>
+                </span>
+                <input id="blockageInput" type="range" min="0" max="100" step="10" value="20" />
+              </label>
+              <div id="councilMetrics" class="metric-strip"></div>
+            </section>
+
+            <!-- Actionable Breach Statuses -->
+            <section class="deck-block">
+              <div class="block-head">
+                <h2 data-i18n="breachTimeline">Breach &amp; safety thresholds</h2>
+                <span id="insideDepthBadge" class="mono-inline">Inside: 0.90 m</span>
+              </div>
+              <ul id="breachList" class="status-list"></ul>
+            </section>
+
+            <!-- Barrier & Sandbag Engineering Spec -->
+            <section class="deck-block">
+              <div class="block-head">
+                <h2 data-i18n="barrierTitle">Barrier defense specification</h2>
+                <div class="seg-toggle" role="group" aria-label="Barrier type">
+                  <button type="button" class="seg-btn active" data-barrier="sandbag" data-i18n="sandbags">Sandbags</button>
+                  <button type="button" class="seg-btn" data-barrier="floodgate" data-i18n="floodgate">Floodgate</button>
+                </div>
+              </div>
+              <div id="barrierSpecBox" class="spec-box"></div>
+            </section>
+
+            <!-- High-Ground PPS Escape & Pre-Monsoon Alert -->
+            <section class="deck-block">
+              <div class="block-head">
+                <h2 data-i18n="evacTitle">Nearest high ground &amp; PPS</h2>
+                <span id="evacGainBadge" class="mono-inline">+3.2 m higher</span>
+              </div>
+              <div id="evacBox" class="evac-box"></div>
+              <div class="alert-sub-row">
+                <label class="checkbox-row">
+                  <input id="monsoonAlertToggle" type="checkbox" />
+                  <span data-i18n="monsoonWatch">Auto-flag when 72h forecast exceeds doorstep threshold</span>
+                </label>
+                <span id="monsoonWatchStatus" class="mono-meta">Off</span>
+              </div>
+            </section>
+          </div>
+
+          <footer class="deck-footer">
+            <div class="footer-actions">
+              <button id="copyWhatsappBtn" type="button" class="btn btn-primary" data-i18n="copyWhatsapp">
+                Copy WhatsApp Prep Card
+              </button>
+              <button id="downloadPngBtn" type="button" class="btn btn-secondary" data-i18n="downloadPng">
+                Save PNG Card
+              </button>
+            </div>
+            <p class="pdpa-note" data-i18n="pdpaNote">
+              Zero sensitive personal data collected (T&amp;Cs Sec. 16.2). Built with ILMUcode · Data: METMalaysia (data.gov.my), Open-Meteo DEM/GloFAS, OSM Nominatim · 3D: Three.js (Hi3D .glb ready).
+            </p>
+          </footer>
+        </aside>
+      </main>
+    </div>
+
+    <!-- Dec 2021 Benchmark & 2D vs 3D A/B Comprehension Modal -->
+    <dialog id="benchmarkModal" class="modal-dialog">
+      <div class="modal-inner">
+        <div class="modal-head">
+          <h2>Historical Benchmark &amp; Comprehension Speed Test</h2>
+          <button id="closeModalBtn" type="button" class="btn btn-quiet">Close</button>
+        </div>
+        <div class="modal-body">
+          <h3>Taman Sri Muda (Dec 18–19, 2021) Validation</h3>
+          <p class="body-copy">
+            Compares BanjirSim 3D threshold predictions against recorded Shah Alam Seksyen 25 flood stages.
+          </p>
+          <table class="bench-table">
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>Depth</th>
+                <th>BanjirSim 3D Action Output</th>
+                <th>Observed Dec 2021</th>
+              </tr>
+            </thead>
+            <tbody id="benchmarkTableBody"></tbody>
+          </table>
+
+          <h3>2D Rainfall Alert vs. 3D Slider Comprehension Test</h3>
+          <p class="body-copy">
+            Measure how fast a peer identifies the electrical cutoff &amp; barrier action from a 2D text advisory vs. BanjirSim 3D.
+          </p>
+          <div class="ab-box">
+            <div class="ab-prompt">
+              <strong>Sample 2D Text Advisory:</strong> "Continuous heavy rainfall warning (Orange) for Petaling &amp; Klang districts; Sg. Klang water level at 4.8m (Alert)."
+            </div>
+            <div class="ab-controls">
+              <button id="abStartBtn" type="button" class="btn btn-primary">Start Comprehension Timer</button>
+              <button id="abStopBtn" type="button" class="btn btn-secondary" disabled>User Identified Action</button>
+              <span id="abTimerReadout" class="mono-inline">0.0 s</span>
+            </div>
+            <p id="abResultNote" class="subtle-note">Run once with 2D text only, then with the 3D doorstep slider to record measured comprehension speedup.</p>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
