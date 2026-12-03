@@ -39,10 +39,11 @@ Every candidate concept must satisfy these hard legal/compliance gates before we
 
 ---
 
-## 4. Selected Concept (To Be Locked in Issue #1)
+## 4. Selected Concept (Locked in Issue #1)
 
-- **Who it is for (1 line, 18+):** _TBD — lock in Issue #1_
-- **Core frustration:** _TBD_
-- **v1 MVP workflow (must ship by Thu 3 / Fri 4 Dec):** _TBD_
-- **Consent & Proof plan (`Section 16.1–16.2`):** _TBD_
-- **Stack, ILMUcode usage & Host:** _TBD (GitHub Pages or Railway)_
+- **Project Name:** **BanjirSim 3D (MonsoonGuard MY)** — Hyper-Local 3D Monsoon Flood, Doorstep Breach & Barrier Defense Simulator
+- **Who it is for (1 line, 18+):** Malaysian homeowners, campus safety teams, and local council responders in flood-prone basins (e.g. Taman Sri Muda Shah Alam, Kajang, Kampung Baru, Rantau Panjang, APU Bukit Jalil) who need actionable doorstep breach depths and sandbag/evacuation specs instead of generic 2D rainfall alerts.
+- **Core frustration:** 2D rainfall advisories ("heavy rain / river alert") don't tell a household *at what exact meter* water enters their porch/doorstep, when to trip the main DB switch, how many sandbags stop it, or which direction is higher ground.
+- **v1 MVP workflow (shipped 4 Dec):** Real 7×7 Copernicus DEM 3D terrain + procedural Malaysian terrace/campus/sandbag/floodgate meshes (`src/scene/assetAdapter.js` ready for future Hi3D `.glb` drop-in) + live METMalaysia warnings (`data.gov.my`) + 72h rainfall & GloFAS river discharge + interactive vertical JPS Flood Staff Gauge (`0.00m–+2.50m`) + WhatsApp BM/EN & PNG preparedness card export.
+- **Consent & Proof plan (`Section 16.1–16.2`):** Zero sensitive PII stored (browser-local calibration only). Send live GitHub Pages URL to an 18+ Real User in a flood-prone Malaysian area after obtaining prior WhatsApp consent, let them calibrate their house steps, and capture their exported prep card + feedback quote.
+- **Stack & Host:** Vanilla ES Modules + Vite + Three.js (`three`), deployed live on **GitHub Pages** (`https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/`).

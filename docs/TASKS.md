@@ -20,20 +20,20 @@ Solo execution tracker for **ILMUcode: Jom Bina Hackathon 2026** (`1 Dec – 8 D
 
 | Issue | Task | Priority | Target Date | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| [#1](https://github.com/idrisharis12/ILMU-code-Jom-Bina-Hackaton/issues/1) | Lock 18+ target user, real-world friction point (zero sensitive data), and v1 scope | `P0: critical` | 2 Dec | `TODO` |
-| — | Send hackathon consent message to Real User and save reply screenshot offline (`Section 16.1`) | `P0: critical` | 2 Dec | `TODO` |
-| — | Complete Discord onboarding (`6ix7even \| Idris`, `#announcements` alerts) | `P1: high` | 2 Dec | `TODO` |
-| — | Confirm ILMUcode access & choose hosting target (Railway vs. GitHub Pages) | `P1: high` | 2 Dec | `TODO` |
+| [#1](https://github.com/idrisharis12/ILMU-code-Jom-Bina-Hackaton/issues/1) | Lock 18+ target user, real-world friction point (**BanjirSim 3D** — zero sensitive data), and v1 scope | `P0: critical` | 2 Dec | `DONE` |
+| — | Send hackathon consent message to Real User and save reply screenshot offline (`Section 16.1`) | `P0: critical` | 4–5 Dec | `TODO` |
+| — | Complete Discord onboarding (`6ix7even \| Idris`, `#announcements` alerts) | `P1: high` | 2 Dec | `DONE` |
+| — | Confirm ILMUcode access & choose hosting target (GitHub Pages via Actions) | `P1: high` | 4 Dec | `DONE` |
 
 ## Phase 2: Working MVP & Live Deployment (2–4 Dec)
 
 | Issue | Task | Priority | Target Date | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| [#2](https://github.com/idrisharis12/ILMU-code-Jom-Bina-Hackaton/issues/2) | Build working MVP with ILMUcode, judge playtest mode, and deploy live | `P0: critical` | 4 Dec | `TODO` |
-| — | Implement core end-to-end user flow (mobile-first, zero sensitive PII) | `P0: critical` | 3–4 Dec | `TODO` |
-| — | Add 1-click Demo/Playtest mode with realistic sample data for judges | `P0: critical` | 4 Dec | `TODO` |
-| — | Deploy to public URL and verify zero console/runtime errors | `P0: critical` | 4 Dec | `TODO` |
-| — | Document all third-party libraries, APIs, and services in `README.md` (`Section 9.4`) | `P1: high` | 4 Dec | `TODO` |
+| [#2](https://github.com/idrisharis12/ILMU-code-Jom-Bina-Hackaton/issues/2) | Build working **BanjirSim 3D** MVP (real DEM + live MY APIs + Three.js) and deploy live | `P0: critical` | 4 Dec | `DONE` |
+| — | Implement core end-to-end Doorstep Breach, Campus Drill, and Council Triage modes | `P0: critical` | 4 Dec | `DONE` |
+| — | Add instant Malaysian presets + 1-click 72h forecast & Sri Muda '21 benchmark for judges | `P0: critical` | 4 Dec | `DONE` |
+| — | Deploy to public GitHub Pages URL and verify headless WebGL build + unit tests | `P0: critical` | 4 Dec | `DONE` |
+| — | Document all third-party libraries, APIs, and services in `README.md` (`Section 9.4`) | `P1: high` | 4 Dec | `DONE` |
 
 ## Phase 3: Real-User Adoption & Proof Collection (5–6 Dec)
 

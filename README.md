@@ -1,77 +1,74 @@
-# ILMUcode: Jom Bina Hackathon 2026
+# BanjirSim 3D (MonsoonGuard MY) — ILMUcode: Jom Bina Hackathon 2026
 
-> **Build Something Useful for Someone You Know.**
+> **Hyper-local 3D Malaysian monsoon flood, doorstep breach, and barrier defense simulator.**
 
-Solo builder workspace for **Team `6ix7even`** (`@idrisharis12` — Blakie / Idris Haris) in the **ILMUcode: Jom Bina Hackathon 2026**, a one-week build challenge for Malaysian university students organized by **YTL AI Labs** (`Track: ILMUcode`).
+Solo builder submission by **Team `6ix7even`** (`@idrisharis12` — Blakie / Idris Haris) for the **ILMUcode: Jom Bina Hackathon 2026** organized by **YTL AI Labs** (`Track: ILMUcode`).
 
-Built using **ILMUcode** (`Section 8.2`), with all external libraries, APIs, and services credited below (`Section 9.4`).
+- **Live Web App (GitHub Pages):** [https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/](https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/)
+- **Who It Is For:** Malaysian households, campus safety teams, and local councils in flood-prone zones (e.g. Taman Sri Muda Shah Alam, Kajang, Kampung Baru, Rantau Panjang, APU Bukit Jalil) who need actionable doorstep breach thresholds, sandbag/floodgate specs, electrical cutoff heights, and high-ground evacuation vectors instead of raw 2D rainfall alerts.
+- **Built With:** **ILMUcode** (`Section 8.2`), Three.js, Vite, and live Malaysian open data APIs (see [Third-Party Credits](#third-party-components--credits-section-94)).
 
-## Schedule & Key Dates (MYT, UTC+8)
+---
 
-| Milestone | Date & Time | Notes |
-| :--- | :--- | :--- |
-| Registration | 13 Nov, 12:00 PM – 25/27 Nov 2026 | Closed & team info locked |
-| Onboarding | 26–30 Nov 2026 | Claim ILMUcode access and join official Discord |
-| **Build Week & Commit Window** | **1 Dec, 12:00 AM – 8 Dec 2026, 11:59 AM** | Substantial code must be written in this window (`Section 8.3`) |
-| **Submission Deadline** | **Tue, 8 Dec 2026, 11:59 AM MYT** | Submit on [hackathon.ilmu.ai](https://hackathon.ilmu.ai) (`Section 9.1`) |
-| Judging | 9 Dec, 10:00 AM – 14 Dec 2026, 10:00 PM | AI-assisted + human judging; **keep live URL online through 14 Dec** |
-| Top 10 Results | 15 Dec 2026, 5:00 PM | Top 10 finalists & university leaderboard announced |
-| Finals Day | January 2027 | Live demo (in-person or online); **Top 10 keep URL online until Finals Day** |
+## What It Does
 
-## Judging Criteria & Official Awards (Sections 10–12)
+1. **Real 7×7 Copernicus DEM 3D Terrain & Live Malaysian Data:**
+   - Search any Malaysian address or postcode (`Nominatim`) or pin your GPS to fetch a live **49-point (7×7) elevation grid** (`Open-Meteo Elevation API`), **live METMalaysia weather warnings** (`api.data.gov.my/weather/warning/`), and **72-hour rainfall + GloFAS river discharge** (`Open-Meteo Forecast & Flood API`).
+2. **Doorstep Breach Mode (Calibrated to a Real House):**
+   - Adjust your real car porch step (`cm`), front doorstep (`cm`), ground-floor wall sockets / DB height (`cm`), and gate width (`m`), then drag the vertical **JPS Flood Staff Gauge (`0.00 m – +2.50 m`)** to watch water fill the roadside `longkang`, flood the porch, and trigger exact defense outputs:
+   - **Auto-calculated Sandbag Pyramid / Modular Aluminum Floodgate Spec** (rendered in 3D across the front gate) with bag counts, polythene sheeting length, `RM` cost estimate, and a hard **0.90 m hydrostatic safety ceiling** that switches to **Mandatory PPS Evacuation**.
+   - **High-Ground & PPS Escape Vector** computed from the real 7×7 DEM grid with glowing 3D evacuation beacon & route arc.
+   - **1-Tap WhatsApp Preparedness Card (`BM` / `EN`)** & **Downloadable PNG Card** for family sharing.
+3. **Campus Flood Drill & Council Triage Modes:**
+   - **Campus Drill:** Models ground-floor lab/lift cutoffs and elevated Level 3+ evacuation routing (preset: APU Bukit Jalil).
+   - **Council Triage (`MBSA` / `MBPJ`):** Adds a `longkang` silt-blockage surcharge slider (`0%–100%`) to count breached neighborhood blocks and calculate municipal sandbag pallet dispatches.
+4. **Historical Benchmark & A/B Comprehension Timer:**
+   - Built-in **Taman Sri Muda (Dec 18–19, 2021)** stage validation table + interactive 2D text alert vs. 3D slider comprehension timer.
+5. **Hi3D `.glb` Ready Asset Adapter:**
+   - Uses clean procedural Malaysian terrace/campus/sandbag/floodgate 3D geometry today via [src/scene/assetAdapter.js](src/scene/assetAdapter.js), with `GLTFLoader` + `HI3D_ASSET_MANIFEST` ready to drop in Hi3D `.glb` assets later without changing simulation logic.
 
-Judging runs in 4 stages: **Eligibility Check -> AI-Assisted Scoring (calibrated against human reviewers) -> Human Top 10 Shortlist -> Live Finals**. **70% of the score** is working execution plus verified real-world usage:
+---
 
-| Criterion | Weight | What Judges Look For |
-| :--- | :---: | :--- |
-| **Working Product** | **40%** | Runs live and does what it claims |
-| **Real-World Usefulness** | **30%** | A Real User outside the team actually used it (with proof & prior consent) |
-| **Creativity** | **20%** | Originality of the problem chosen and the solution |
-| **Demo & Presentation** | **10%** | Clear 2-minute demo video (+ live demo for Top 10 finalists) |
+## Quick Start (Local Development)
 
-### Official Prize Pool (`Section 12.1` — RM2,500 Cash + RM50,000 ILMUcode Credits + Internships)
+```bash
+npm install
+npm test        # Runs Node built-in unit tests for flood physics & sandbag BOM
+npm run dev     # Starts Vite dev server
+npm run build   # Builds production bundle into dist/
+```
 
-| Place | Cash (per Team) | ILMUcode Credits (per Team) | Career Opportunity |
-| :--- | :--- | :--- | :--- |
-| **1st** | **RM1,000** | **RM20,000** | **Internship offer** with YTL AI Labs |
-| **2nd** | **RM500** | **RM10,000** | **Internship interview** with YTL AI Labs |
-| **3rd** | **RM300** | **RM6,000** | **Internship interview** |
-| **4th–10th** | **RM100 each** | **RM2,000 each** | **Internship interview** |
+---
 
-## Team
+## Privacy & T&Cs Compliance (`Section 16`)
 
-| Field | Details |
-| :--- | :--- |
-| **Team Name** | `6ix7even` |
-| **Builder** | Blakie / Idris Haris (`@idrisharis12`) — Solo Builder |
-| **Track** | `ILMUcode` |
-| **Format** | YTL AI Labs · Online Build Week & Live Finals |
-
-## Submission Deliverables (Due Tue, 8 Dec 2026 · 11:59 AM MYT)
-
-Submit via [hackathon.ilmu.ai](https://hackathon.ilmu.ai) in English or Bahasa Melayu (`Sections 9.1–9.3`):
-
-- [ ] **Work Link (Live URL)** — Publicly accessible URL for judge playtesting (kept online through **14 Dec**, or **Finals Day** if Top 10)
-- [ ] **Demo Video (Max 2 Minutes)** — Shows the Build working end-to-end
-- [ ] **Project Description — GitHub Repo** — Public repository with commit history intact (`1 Dec – 8 Dec 11:59 AM MYT`)
-- [ ] **Project Description — Real User Proof** — Short screen recording, screenshots, or statement from the Real User (backed by prior agreement per `Section 16.1`, with **zero sensitive personal data** per `Section 16.2`)
-- [ ] **Built with ILMUcode + Third-Party Credits** — Built using ILMUcode (`Section 8.2`), with all external libraries/APIs/services credited (`Section 9.4`)
+- **Zero sensitive personal data collected (`Section 16.2`):** No health, financial account, religious, or identity card (IC) data is ever requested or stored. House step calibrations live solely in browser `localStorage`.
+- **Real User Consent (`Section 16.1`):** Prior agreement is collected before any Real User tests the app or appears in submission proof (templates in [docs/TERMS_AND_CONDITIONS.md](docs/TERMS_AND_CONDITIONS.md)).
 
 ## Third-Party Components & Credits (`Section 9.4`)
 
-- **Core Coding Platform:** ILMUcode (YTL AI Labs)
-- **Frameworks, Libraries & Hosting:** _To be populated as MVP dependencies are added_
+| Component | Purpose | License / Source |
+| :--- | :--- | :--- |
+| **ILMUcode** | Primary AI coding platform for Build Week | YTL AI Labs |
+| **Three.js** (`three`) | Interactive 3D WebGL terrain, water volume, buildings, and barrier rendering | MIT License |
+| **Vite** (`vite`) | Frontend build tool and dev server | MIT License |
+| **METMalaysia Weather Warnings API** | Live official Malaysian weather advisories (`EN` / `BM`) | Open Data via `api.data.gov.my` |
+| **Open-Meteo Elevation, Forecast & GloFAS Flood APIs** | 7×7 Copernicus DEM elevation grid, 72h rainfall, and river discharge (`m³/s`) | CC BY 4.0 / Open-Meteo |
+| **OpenStreetMap Nominatim** | Malaysian address and postcode geocoding | ODbL / OpenStreetMap Contributors |
+| **Pasar API** (`pasarapi.xyz`) | Malaysian open-data API discovery & endpoint freshness audit | Community Directory |
 
-## Deployment Options
+---
 
-Any web host is allowed as long as judges can access and playtest the app through **14 Dec** (and **Finals Day** if Top 10):
+## Submission Deliverables (Due Tue, 8 Dec 2026 · 11:59 AM MYT)
 
-- **GitHub Pages** (`github.com`) — Free permanently; stateless static hosting (no database or server-side API calls). Best for lightweight client-side tools.
-- **Railway** (`railway.com`) — Free monthly starter credit with database hosting and backend/API execution. Best for apps that persist data or integrate external services.
+- [x] **Work Link (Live URL):** [https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/](https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/) *(deployed via GitHub Actions Pages; stays online through 14 Dec & Finals Day)*
+- [x] **GitHub Repository:** Public repo with clean Build Week commits (`1 Dec – 8 Dec 11:59 AM MYT`)
+- [ ] **Real User Proof (`30%`):** Onboard 18+ Real User (with prior consent), capture screenshot/quote/screen recording in `docs/proof/`
+- [ ] **Demo Video (Max 2 Minutes, `10%`):** Record clear end-to-end walkthrough before 8 Dec, 11:59 AM MYT
 
 ## Workspace Docs
 
 - [docs/TERMS_AND_CONDITIONS.md](docs/TERMS_AND_CONDITIONS.md) — Official Terms of Competition summary, compliance checklist & consent templates ([Raw PDF](docs/reference/ILMUcode-Jom-Bina-Terms-of-Competition.pdf))
-- [docs/HACKATHON_BRIEF.md](docs/HACKATHON_BRIEF.md) — Official brief, partner universities, Discord checklist, and announcements archive
-- [docs/IDEATION.md](docs/IDEATION.md) — PDPA-safe ideation filter (`Section 16.2`), 5 T&Cs-compliant concepts, and judge playtesting rules
-- [docs/TASKS.md](docs/TASKS.md) — 7-day solo sprint tracker synced with GitHub Milestones and Issues (`#1`–`#4`)
+- [docs/HACKATHON_BRIEF.md](docs/HACKATHON_BRIEF.md) — Official brief, Discord announcements & rubric weights
+- [docs/IDEATION.md](docs/IDEATION.md) — Locked **BanjirSim 3D** concept & PDPA guardrails
+- [docs/TASKS.md](docs/TASKS.md) — 7-day solo sprint board synced with GitHub Issues `#1`–`#4`
