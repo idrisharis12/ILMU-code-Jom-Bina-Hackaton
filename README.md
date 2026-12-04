@@ -1,6 +1,6 @@
 # AQUASENSE · Snap it · Own it · Save every litre
 
-> **A photo-first water leak & facilities fault logbook: snap the leak, it becomes someone's job, and the app counts the litres saved when it's fixed.**
+> **A photo-first water leak & facilities fault logbook: snap the leak, it becomes someone's job, and the app counts the litres saved when it's fixed.** Plus a **Leak Detective** for the invisible case — *"bill is high, but can't find where the pipe leaks."*
 
 Solo builder submission by **Team `6ix7even`** (`@idrisharis12` — Blakie / Idris Haris) for the **ILMUcode: Jom Bina Hackathon 2026** organized by **YTL AI Labs** (`Track: ILMUcode`).
 
@@ -16,16 +16,32 @@ At home, in a shop, hostel or surau, water leaks are reported where work goes to
 
 - "paip dapur bocor" gets a 🙏 and nothing else.
 - Nobody owns the fix. The owner assumes someone else called the plumber.
-- A dripping tap is invisible damage: ~30 litres a day, quietly, for months.
+- A dripping tap is invisible damage: ~30 litres a day, quietly, for months — and when the bill jumps, **nobody can find where it leaks.**
 
-AQUASENSE replaces that with a **10-second report loop with ownership and a scoreboard**.
+AQUASENSE replaces that with a **10-second report loop with ownership, a scoreboard, and a self-diagnosis flow**.
 
 ## How it works
 
-1. **Report (10s):** snap a photo, pick fault type (`Tap / Pipe / Toilet Cistern / Meter / Other`), severity (`Drip / Trickling / Running / Gushing`), and spot. Photo is compressed and stays in the browser.
+### The logbook (core loop)
+
+1. **Report (10s):** snap a photo (live camera or file), pick fault type (`Tap / Pipe / Toilet Cistern / Meter / Other`), severity (`Drip / Trickling / Running / Gushing`), and spot. Photo is compressed and stays in the browser.
 2. **Own it:** the ticket gets an owner from the site roster and a status: `New → Acknowledged → In Progress → Blocked → Fixed`.
 3. **See it at a glance:** board shows open vs blocked, overdue highlighting (48h with no movement), escalation for blocked > 3 days, and per-ticket history.
-4. **The water hook — the twist:** every open ticket shows an **estimated litres-wasted counter climbing live** (public utility leak-rate tables, shown as editable estimates). Fix it, and the litres are **banked into a Litres Saved scoreboard**.
+4. **The water hook — the twist:** every open ticket shows an **estimated litres-wasted counter climbing live**, priced in **ringgit at the real Air Selangor tariff**. Fix it, and the litres are **banked into a Litres Saved scoreboard**.
+
+### 🔍 Leak Detective — "bil air tinggi, tapi x dapat detect kat mane kebocoran"
+
+When the bill jumps but nothing drips visibly:
+
+1. **Compare bills:** enter last two months' m³ — suspicious jumps get flagged, with a bill estimate at the SPAN-approved Air Selangor tariff (RM0.65 / RM1.62 / RM3.51 per m³).
+2. **Meter test (Air Selangor's official DIY method):** close everything, keep the main open, read the meter, wait, read again. The app computes the leak rate in L/day and ringgit/month, and tells you which side of the meter it's on.
+3. **Toilet dye test:** food colouring settles the cistern question.
+4. **One tap:** the finding becomes a tracked ticket on the board.
+5. **Contractor playbook:** what a plumber physically does to pinpoint a hidden leak — acoustic listening, correlation, moisture/thermal scanning, meter-timing confirmation — and who fixes it (Air Selangor vs SPAN-registered plumber).
+
+### 🇲🇾 Live national data
+
+The detective panel fetches the official **SPAN · NRES · DOSM water consumption** dataset live from `api.data.gov.my` (no key, cached 24h, graceful offline fallback) — Malaysia and Selangor domestic demand in ML/day, so users see their leak against the national picture.
 
 ## Stack & credits
 
@@ -34,7 +50,11 @@ AQUASENSE replaces that with a **10-second report loop with ownership and a scor
 | **ILMUcode** (YTL AI Labs) | Primary AI coding platform for Build Week (T&C §9.4) | YTL AI Labs |
 | **Vite** | Build tool & dev server | MIT |
 | Vanilla JS, Web APIs (`getUserMedia`, Canvas, `localStorage`) | Camera capture, image compression, persistence | Browser built-ins |
+| **data.gov.my** water consumption API | Live national domestic water demand figures (SPAN · NRES · DOSM) | Open data, no auth |
+| **Air Selangor tariff & DIY leak-check guidance** | RM block-tariff math (SPAN-approved, eff. 1 Sep 2025), meter/dye test methods, responsibility split | Air Selangor / SPAN |
 | Leak-rate figures (drip ≈ 30 L/day, running cistern 100–400 L/day…) | Water-waste estimates, cited in-app as estimates | Public utility "fix a leak" tables (EPA / Sydney Water class) |
+
+All RM figures are estimates at the published tariff, labelled as such in-app; all litre figures are labelled estimates, never measurements.
 
 ## Privacy (T&C §16)
 
@@ -44,11 +64,11 @@ No accounts, no server, no analytics. Photos and tickets stay in this browser's 
 
 ```bash
 npm install
-npm test        # Node built-in unit tests for water math, statuses & store
+npm test        # 35 unit tests: water math, tariff, detective, statuses & store
 npm run dev     # Vite dev server
 npm run build   # Production bundle into dist/ (deployed via GitHub Pages)
 ```
 
 ## Real User
 
-(filled at submission — screenshots + quote)
+The original idea came from a real complaint — *"bil air tinggi tetapi x dapat detect kat mane kebocoran paip di rumah berlaku"* (high water bill, can't find where the pipe leaks). Proof of real use at submission: screenshots + quote.

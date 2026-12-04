@@ -5,8 +5,11 @@ import {
   STATUSES, STATUS_LABELS, FAULT_TYPES, FAULT_LABELS,
   SEVERITIES, SEVERITY_LABELS, SPOTS,
 } from './lib/store.js';
-import { litresPerDay, litresWasted, waterScoreboard, isOverdue, needsEscalation } from './lib/water.js';
+import { litresPerDay, litresWasted, waterScoreboard, isOverdue, needsEscalation, SEVERITY_BASE, TYPE_MULTIPLIER } from './lib/water.js';
 import { seedTickets } from './lib/seed.js';
+import { billRM, leakCostRM, TARIFF_NAME, MIN_CHARGE, BLOCKS } from './lib/tariff.js';
+import { compareBills, meterTest, toiletDyeTest, ticketFromMeterTest, CONTRACTOR_PLAYBOOK, RESPONSIBILITY, MY_BENCHMARKS } from './lib/detective.js';
+import { fetchWaterConsumption } from './lib/liveData.js';
 
 // ---------- tiny helpers ----------
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -30,6 +33,9 @@ function fmtAgo(ts, now = Date.now()) {
   const h = Math.round(m / 60);
   if (h < 48) return h + 'h ago';
   return Math.round(h / 24) + 'd ago';
+}
+function fmtRM(n) {
+  return 'RM' + (n >= 100 ? Math.round(n) : n.toFixed(2));
 }
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -67,6 +73,7 @@ let formOpen = false;     // new-report sheet
 let cameraStream = null;  // live getUserMedia stream
 let pendingPhoto = null;  // dataURL before submit
 let settingsOpen = false;
+let detectiveOpen = false;
 let showFixed = true;
 
 function persist() {
@@ -83,10 +90,12 @@ function renderHeader(root) {
       <p class="sub">Snap it · Own it · Save every litre</p>
     </div>
     <div class="top-actions">
+      <button class="btn small ghost" id="btn-detective">🔍 Bill high?</button>
       <button class="btn small ghost" id="btn-settings">⚙️ Roster</button>
       <button class="btn small ghost" id="btn-demo">🌱 Demo</button>
     </div>`;
   $('#btn-settings', top).onclick = openSettings;
+  $('#btn-detective', top).onclick = () => { detectiveOpen = true; render(); };
   $('#btn-demo', top).onclick = () => {
     tickets = seedTickets();
     persist();
@@ -110,8 +119,10 @@ function renderScoreboard(root, now) {
       <div class="label">Litres being wasted</div>
       <div class="value">${fmtLitres(wasting)}</div>
       <div class="hint">by open leaks, right now</div>
-    </div>`;
+    </div>
+    <div class="rates-link">🧮 <a href="#" id="rates-link">How we estimate — rates &amp; tariff</a></div>`;
   root.appendChild(s);
+  $('#rates-link', s).onclick = (e) => { e.preventDefault(); ratesOpen = true; render(); };
 }
 
 // ---------- board ----------
@@ -175,10 +186,11 @@ function ticketCard(t, now) {
 
   const waste = litresWasted(t, now);
   const live = t.status !== 'fixed' ? ' <span class="tick">•</span>' : '';
+  const cost = leakCostRM(litresPerDay(t));
   const wasteLine =
     t.status === 'fixed'
-      ? `<span>✅ saved ~${fmtLitres(waste)}</span>`
-      : `<span>💧 ~${fmtLitres(waste)} wasted${live}</span> · ~${fmtLitres(litresPerDay(t))}/day`;
+      ? `<span>✅ saved ~${fmtLitres(waste)} ≈ ${fmtRM(leakCostRM(waste / 30) * 30)}</span>`
+      : `<span>💧 ~${fmtLitres(waste)} wasted${live}</span> · ~${fmtLitres(litresPerDay(t))}/day ≈ ${fmtRM(cost)}/mo`;
 
   body.innerHTML = `
     <div class="row1">
@@ -217,7 +229,9 @@ function renderDetail(root) {
       <div class="status-row">${STATUSES.map((s) => `<button class="btn small ${s === t.status ? 'primary' : ''}" data-status="${s}">${STATUS_LABELS[s]}</button>`).join('')}</div>
     </div>
     <div class="waste" style="font-size:15px;font-weight:800;color:${t.status === 'fixed' ? 'var(--green)' : 'var(--aqua)'}">
-      ${t.status === 'fixed' ? `✅ ~${fmtLitres(litresWasted(t, now))} saved` : `💧 ~${fmtLitres(litresWasted(t, now))} wasted so far · ~${fmtLitres(litresPerDay(t))}/day`}
+      ${t.status === 'fixed'
+        ? `✅ ~${fmtLitres(litresWasted(t, now))} saved`
+        : `💧 ~${fmtLitres(litresWasted(t, now))} wasted so far · ~${fmtLitres(litresPerDay(t))}/day ≈ ${fmtRM(leakCostRM(litresPerDay(t)))}/mo`}
     </div>
     <div class="hist">
       <div class="h-title">History</div>
@@ -288,7 +302,63 @@ function renderForm(root) {
 
   const slot = $('#photo-slot', inner);
   const fileInput = $('#photo-input', inner);
-  slot.onclick = () => fileInput.click();
+  slot.onclick = openCameraLive;
+
+  async function openCameraLive() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      fileInput.click(); // graceful fallback: file picker (mobile cameras anyway)
+      return;
+    }
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 1280 } },
+        audio: false,
+      });
+    } catch {
+      fileInput.click(); // permission denied / no camera → file picker
+      return;
+    }
+    const view = el('div', 'camera-view');
+    view.innerHTML = `
+      <video autoplay playsinline muted></video>
+      <div class="camera-bar">
+        <button class="btn ghost" id="cam-cancel">✕ Cancel</button>
+        <button class="btn primary" id="cam-shot">📸 Snap</button>
+        <label class="btn ghost" style="margin:0">🖼️ Files<input type="file" accept="image/*" id="cam-file" hidden></label>
+      </div>`;
+    document.body.appendChild(view);
+    const video = view.querySelector('video');
+    video.srcObject = cameraStream;
+    const close = () => {
+      cameraStream?.getTracks().forEach((t) => t.stop());
+      cameraStream = null;
+      view.remove();
+    };
+    view.querySelector('#cam-cancel').onclick = close;
+    view.querySelector('#cam-shot').onclick = async () => {
+      const c = document.createElement('canvas');
+      c.width = video.videoWidth;
+      c.height = video.videoHeight;
+      c.getContext('2d').drawImage(video, 0, 0);
+      const dataUrl = c.toDataURL('image/jpeg', 0.7);
+      close();
+      // compress to storage-safe size
+      const blob = await (await fetch(dataUrl)).blob();
+      pendingPhoto = await compressImage(blob);
+      slot.innerHTML = `<img src="${pendingPhoto}" alt="preview">`;
+      validate();
+    };
+    const camFile = view.querySelector('#cam-file');
+    camFile.onchange = async () => {
+      const f = camFile.files[0];
+      if (!f) return;
+      close();
+      pendingPhoto = await compressImage(f);
+      slot.innerHTML = `<img src="${pendingPhoto}" alt="preview">`;
+      validate();
+    };
+  }
+
   fileInput.onchange = async () => {
     const f = fileInput.files[0];
     if (!f) return;
@@ -400,6 +470,228 @@ function openSettings() {
   render();
 }
 
+// ---------- leak detective ----------
+function renderDetective(root) {
+  const sheet = el('div', 'sheet detective-sheet');
+  const inner = el('div', 'sheet-inner');
+  inner.innerHTML = `
+    <div class="detective-head">
+      <h2>🔍 Leak Detective</h2>
+      <p class="dsub">Bill naik tapi tak nampak mana bocor? Find a hidden leak in 3 steps — no tools, no plumber yet.</p>
+    </div>
+
+    <div class="dstep" id="dstep1">
+      <div class="dstep-title">STEP 1 · Compare your last two bills</div>
+      <div class="field"><span class="flabel">Last month's usage (m³ — on your Air Selangor bill)</span>
+        <input type="number" id="dc-last" inputmode="decimal" min="0" step="0.5" placeholder="e.g. 38">
+      </div>
+      <div class="field"><span class="flabel">Month before (m³)</span>
+        <input type="number" id="dc-prev" inputmode="decimal" min="0" step="0.5" placeholder="e.g. 24">
+      </div>
+      <div id="dc-bill-verdict" class="dverdict" hidden></div>
+    </div>
+
+    <div class="dstep" id="dstep2">
+      <div class="dstep-title">STEP 2 · Meter test <span class="dwhy">— Air Selangor's official DIY method</span></div>
+      <ol class="dhow">
+        <li>Close <b>every</b> tap, the washing machine, and don't flush.</li>
+        <li>Keep the <b>main valve OPEN</b> (this is what makes it a leak test).</li>
+        <li>Read your meter (use the small red sub-dial / decimal digits).</li>
+        <li>Press <b>Start</b>, wait at least 30–60 min, read again.</li>
+      </ol>
+      <div class="field"><span class="flabel">Meter reading — start (litres)</span>
+        <input type="number" id="dc-start" inputmode="numeric" step="1" placeholder="e.g. 45821">
+      </div>
+      <div class="field"><span class="flabel">Meter reading — end (litres)</span>
+        <input type="number" id="dc-end" inputmode="numeric" step="1" placeholder="after waiting…">
+      </div>
+      <div class="field"><span class="flabel">Minutes waited</span>
+        <input type="number" id="dc-mins" inputmode="numeric" min="0" step="1" value="60">
+      </div>
+      <button class="btn primary" id="dc-run" style="width:100%">⚖️ Run the test</button>
+      <div id="dc-meter-verdict" class="dverdict" hidden></div>
+    </div>
+
+    <div class="dstep" id="dstep3">
+      <div class="dstep-title">STEP 3 (optional) · Toilet dye test</div>
+      <p class="dhow-p">Drop food colouring into the cistern. Don't flush. Check the bowl after 15–20 min.</p>
+      <div class="chips" id="dc-dye">
+        <button class="chip" data-dye="yes">Colour appeared in bowl</button>
+        <button class="chip" data-dye="no">Water stayed clear</button>
+      </div>
+      <div id="dc-dye-verdict" class="dverdict" hidden></div>
+    </div>
+
+    <div id="dc-createrow" hidden>
+      <button class="btn primary" id="dc-create" style="width:100%">📋 Log this leak as a tracked ticket</button>
+    </div>
+
+    <div class="dstep">
+      <div class="dstep-title">🧰 What a contractor does physically</div>
+      <p class="dhow-p">If the leak hides in a wall or under the floor, this is how plumbers pinpoint it without smashing everything:</p>
+      ${CONTRACTOR_PLAYBOOK.map((s) => `
+        <div class="playbook">
+          <div class="pb-icon">${s.icon}</div>
+          <div><b>${s.step}. ${s.title}</b><div class="pb-body">${s.body}</div></div>
+        </div>`).join('')}
+    </div>
+
+    <div class="dstep">
+      <div class="dstep-title">📞 Who fixes it?</div>
+      ${RESPONSIBILITY.map((r) => `
+        <div class="playbook">
+          <div class="pb-icon">${r.icon}</div>
+          <div><b>${r.who}</b><div class="pb-body">${r.when}<br><span class="pb-contact">${r.contact}</span></div></div>
+        </div>`).join('')}
+    </div>
+
+    <div class="dstep">
+      <div class="dstep-title">🇲🇾 How Malaysia uses water <span class="dwhy" id="dc-live-src">— live from data.gov.my</span></div>
+      <div id="dc-live">
+        <div class="pb-body">Loading official SPAN/DOSM figures…</div>
+      </div>
+    </div>
+
+    <button class="btn ghost" id="dc-close" style="width:100%;margin-top:8px">Close</button>`;
+
+  sheet.appendChild(inner);
+  sheet.onclick = (e) => { if (e.target === sheet) { detectiveOpen = false; render(); } };
+  $('#dc-close', inner).onclick = () => { detectiveOpen = false; render(); };
+
+  // Step 1 — live verdict on input.
+  const lastInp = $('#dc-last', inner);
+  const prevInp = $('#dc-prev', inner);
+  const billVerdict = $('#dc-bill-verdict', inner);
+  const billCheck = () => {
+    const last = parseFloat(lastInp.value);
+    const prev = parseFloat(prevInp.value);
+    if (!(last >= 0 && prev >= 0 && lastInp.value && prevInp.value)) {
+      billVerdict.hidden = true;
+      return;
+    }
+    const r = compareBills({ lastM3: last, prevM3: prev });
+    const bill = billRM(last);
+    billVerdict.hidden = false;
+    billVerdict.className = 'dverdict ' + r.verdict;
+    billVerdict.innerHTML = `<b>${r.verdict === 'suspicious' ? '🚨' : r.verdict === 'watch' ? '👀' : '✅'} ${r.verdict.toUpperCase()}</b> — ${r.advice}<br>This month's bill estimate: <b>${fmtRM(bill)}</b> (${TARIFF_NAME}).`;
+    detectiveResult.bill = { lastM3: last, prevM3: prev, ...r };
+  };
+  lastInp.oninput = billCheck;
+  prevInp.oninput = billCheck;
+
+  // Step 2 — meter test.
+  $('#dc-run', inner).onclick = () => {
+    const start = parseFloat($('#dc-start', inner).value);
+    const end = parseFloat($('#dc-end', inner).value);
+    const mins = parseFloat($('#dc-mins', inner).value);
+    if (!(start >= 0 && end >= 0 && mins > 0)) {
+      toast('Fill start/end readings and minutes');
+      return;
+    }
+    const r = meterTest({ startReading: start, endReading: end, minutes: mins });
+    const v = $('#dc-meter-verdict', inner);
+    v.hidden = false;
+    detectiveResult.meter = r;
+    if (r.leakLPerDay === 0) {
+      v.className = 'dverdict good';
+      v.innerHTML = `<b>✅ CLEAN</b> — the meter didn't move. No leak between the meter and your house. If the bill is still high, the water is being used (or lost before the meter — report to Air Selangor).`;
+      $('#dc-createrow', inner).hidden = true;
+    } else {
+      const cost = leakCostRM(r.leakLPerDay);
+      v.className = 'dverdict suspicious';
+      v.innerHTML = `<b>🚨 LEAK FOUND</b> — <b>${r.leakLPerDay.toLocaleString()} L/day</b> is escaping with everything closed (≈ ${fmtRM(cost)}/mo on your bill). It's on <b>your side of the meter</b> — a plumber can fix it. 🧰 See "what a contractor does" below, or log it now.`;
+      $('#dc-createrow', inner).hidden = false;
+    }
+  };
+
+  // Step 3 — dye test.
+  $('#dc-dye', inner).addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    for (const c of $('#dc-dye', inner).querySelectorAll('.chip')) c.classList.remove('on');
+    chip.classList.add('on');
+    const r = toiletDyeTest(chip.dataset.dye === 'yes');
+    const v = $('#dc-dye-verdict', inner);
+    v.hidden = false;
+    v.className = 'dverdict ' + (r.leak ? 'suspicious' : 'good');
+    v.innerHTML = r.advice;
+    detectiveResult.dye = r;
+  });
+
+  // Create ticket from meter result.
+  $('#dc-create', inner).onclick = () => {
+    if (!detectiveResult.meter || detectiveResult.meter.leakLPerDay === 0) return;
+    const t = createTicket({
+      ...ticketFromMeterTest(detectiveResult.meter),
+      owner: roster[0],
+    });
+    tickets = [t, ...tickets];
+    persist();
+    detectiveOpen = false;
+    detectiveResult = {};
+    render();
+    toast(`Leak logged — ~${fmtLitres(litresPerDay(t))}/day ≈ ${fmtRM(leakCostRM(litresPerDay(t)))}/mo`);
+  };
+
+  // Live data panel.
+  fetchWaterConsumption().then((data) => {
+    const box = $('#dc-live', inner);
+    if (!box) return; // sheet closed
+    if (!data) {
+      box.innerHTML = `<div class="pb-body">Couldn't reach data.gov.my right now — offline figures: Malaysia ≈ 7,534 ML/day domestic (SPAN/DOSM 2024).</div>`;
+      return;
+    }
+    const my = data.byState['Malaysia'] ?? MY_BENCHMARKS.malaysiaMLD;
+    const sel = data.byState['Selangor'] ?? MY_BENCHMARKS.selangorMLD;
+    box.innerHTML = `
+      <div class="live-row"><span>🇲🇾 Malaysia domestic</span><b>${my.toLocaleString()} ML/day</b></div>
+      <div class="live-row"><span>🌊 Selangor domestic</span><b>${sel.toLocaleString()} ML/day</b></div>
+      <div class="pb-body" style="margin-top:6px">${MY_BENCHMARKS.note} A single running cistern (${fmtLitres(200)}/day) wastes one person's daily supply in a day.</div>
+      <div class="pb-src">Source: ${MY_BENCHMARKS.source} · fetched ${new Date(data.fetchedAt).toLocaleDateString()}${data.year ? ' · data year ' + data.year : ''}</div>`;
+    const src = $('#dc-live-src', inner);
+    if (src && data.year) src.textContent = `— live from data.gov.my (${data.year})`;
+  });
+
+  root.appendChild(sheet);
+}
+
+let detectiveResult = {};
+
+// ---------- rate explainer ----------
+function renderRates(root) {
+  const sheet = el('div', 'sheet');
+  const inner = el('div', 'sheet-inner');
+  const rows = [];
+  for (const [sev, base] of Object.entries(SEVERITY_BASE)) {
+    for (const [ty, mult] of Object.entries(TYPE_MULTIPLIER)) {
+      if (ty === 'other') continue;
+      rows.push({ sev, ty, l: Math.round(base * mult) });
+    }
+  }
+  rows.sort((a, b) => b.l - a.l);
+  inner.innerHTML = `
+    <h2>🧮 How we estimate</h2>
+    <p class="dsub">Waste figures are <b>estimates</b>, not measurements. They come from public utility "find a leak" tables (EPA / Sydney Water class) and are deliberately round.</p>
+    <div class="rate-table">
+      <div class="rate-row rate-head"><span>Severity × Fault</span><span>Litres/day</span><span>≈ RM/mo</span></div>
+      ${rows.map((r) => `<div class="rate-row"><span>${r.sev} × ${r.ty}</span><span>${r.l} L</span><span>${fmtRM(leakCostRM(r.l))}</span></div>`).join('')}
+    </div>
+    <div class="dstep" style="margin-top:14px">
+      <div class="dstep-title">💰 Tariff used for RM figures</div>
+      <div class="pb-body">${TARIFF_NAME} — SPAN-approved, eff. 1 Sep 2025:</div>
+      <div class="rate-table">
+        ${BLOCKS.map((b, i) => `<div class="rate-row"><span>${i === 0 ? 'First 20 m³' : b.limit === 35 ? 'Next 15 m³' : 'Above 35 m³'}${i === 1 ? ' (21–35)' : ''}</span><span>RM${b.rate.toFixed(2)}/m³</span></div>`).join('')}
+      </div>
+      <div class="pb-body" style="margin-top:6px">Leak water bills at your <b>marginal rate</b> (the tier your next litre falls into, assuming ~20 m³ normal use). Minimum bill ${fmtRM(MIN_CHARGE)}. 1 m³ = 1,000 L.</div>
+    </div>
+    <button class="btn primary" id="rates-close" style="width:100%;margin-top:10px">Got it</button>`;
+  $('#rates-close', inner).onclick = () => { ratesOpen = false; render(); };
+  sheet.appendChild(inner);
+  sheet.onclick = (e) => { if (e.target === sheet) { ratesOpen = false; render(); } };
+  root.appendChild(sheet);
+}
+let ratesOpen = false;
+
 // ---------- fab ----------
 function renderFab(root) {
   const fab = el('button', 'btn primary fab', '📷 Report leak');
@@ -421,6 +713,8 @@ function render() {
   renderFab(app);
   if (formOpen) renderForm(app);
   if (settingsOpen) renderSettings(app);
+  if (detectiveOpen) renderDetective(app);
+  if (ratesOpen) renderRates(app);
   if (detailId) renderDetail(app);
 
   // live counters — re-render the board every 30s while no sheet is open

@@ -291,3 +291,52 @@ textarea { resize: vertical; min-height: 64px; }
 
 .roster-row { display: flex; gap: 8px; }
 .roster-row input { flex: 1; }
+
+/* ---------- detective ---------- */
+.detective-sheet .sheet-inner { max-width: 560px; }
+.dsub { color: var(--ink-dim); font-size: 13px; margin: 0 0 8px; }
+.dstep {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 10px 0;
+  background: var(--panel-2);
+}
+.dstep-title { font-weight: 800; font-size: 13.5px; margin-bottom: 8px; letter-spacing: 0.3px; }
+.dwhy { font-weight: 400; color: var(--ink-dim); font-size: 11.5px; }
+.dhow { margin: 0 0 10px; padding-left: 20px; font-size: 13px; color: var(--ink-dim); }
+.dhow li { margin-bottom: 4px; }
+.dhow b { color: var(--ink); }
+.dhow-p { font-size: 13px; color: var(--ink-dim); margin: 0 0 8px; }
+.dverdict {
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.dverdict.suspicious { background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.4); }
+.dverdict.watch { background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.4); }
+.dverdict.normal, .dverdict.good { background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.4); }
+.playbook { display: flex; gap: 12px; margin-bottom: 10px; }
+.pb-icon { font-size: 22px; }
+.pb-body { font-size: 12.5px; color: var(--ink-dim); margin-top: 2px; line-height: 1.5; }
+.pb-contact { color: var(--aqua); font-weight: 600; }
+.pb-src { font-size: 11px; color: var(--ink-dim); margin-top: 8px; font-style: italic; }
+.live-row {
+  display: flex; justify-content: space-between;
+  font-size: 13.5px; padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.live-row b { color: var(--aqua); font-variant-numeric: tabular-nums; }
+.rate-table { margin-top: 8px; }
+.rate-row {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 14px;
+  font-size: 12.5px; padding: 6px 2px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.rate-row.rate-head { color: var(--ink-dim); text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.8px; }
+.rates-link { grid-column: 1 / -1; font-size: 11.5px; color: var(--ink-dim); text-align: center; margin-top: 2px; }
+.rates-link a { color: var(--aqua); text-decoration: none; }
+#dc-createrow { margin: 12px 0; }
