@@ -85,18 +85,65 @@ Consent (§16) before first use: tell them it is for a hackathon and get clear a
 | **Sun 7 Dec** | Real user session, fixes from feedback, capture proof, record 2-minute demo video. |
 | **Mon 8 Dec, 12:00 PM MYT** | Submit on hackathon.ilmu.ai: live link + GitHub repo (commits 1–7 Dec) + demo video + real-user proof. |
 
-## 7. 2-Minute Demo Script (draft)
+## 7. 2-Minute Demo Script (final — detective-led)
 
-1. **0:00–0:15** — The pain: leaks reported in WhatsApp, forgotten until the ceiling gives in.
-2. **0:15–0:40** — Snap a photo, pick type + severity, ticket created with an owner. 10 seconds.
-3. **0:40–1:10** — Dashboard: open vs blocked, overdue highlighting, the litres-wasted counter climbing.
-4. **1:10–1:35** — Fix the ticket → litres banked into the saved scoreboard.
-5. **1:35–2:00** — Real user's screenshots + quote. Who it's for and why it worked.
+Shot list assumes screen recording + a phone where useful. Narration in plain English, warm not salesy. Judges score Working 40% — every second shows the real app doing real work.
+
+### 0:00–0:15 · The real problem (hook)
+
+**Screen:** the WhatsApp message from the real user, full-screen:
+> *"bil air tinggi tetapi x dapat detect kat mane kebocoran paip di rumah berlaku"*
+
+**Say:** "This is my mother. Her water bill jumped, and nobody could find where the pipe was leaking. Every house in Malaysia has this problem — leaks reported in a WhatsApp group, and nobody owns the fix."
+
+### 0:15–0:50 · Leak Detective (the headline)
+
+**Screen:** open the app → tap **🔍 Bill high?**
+
+1. Type last month `38`, previous `24` → **🚨 SUSPICIOUS** verdict appears, with the bill estimate (RM47.83, real Air Selangor tariff).
+2. Meter test: enter readings `1000 → 1003`, 60 minutes → **LEAK FOUND — 72 L/day, ≈RM3.50/mo, your side of the meter.**
+3. Tap **📋 Log this leak as a tracked ticket** → the ticket appears on the board.
+
+**Say:** "AQUASENSE finds the leak first. It compares bills at the real SPAN tariff, walks my mum through Air Selangor's official meter test, prices the leak in ringgit, and logs it as a tracked ticket in one tap."
+
+### 0:50–1:25 · The logbook (the daily loop)
+
+**Screen:** back on the board (demo seed loaded):
+
+1. Show the board: statuses, overdue 48h badge, blocked-3-days escalation, live litres counters.
+2. Tap the camera FAB → snap a photo → pick `Toilet Cistern · Running` → assign → ticket created in ~10 seconds.
+3. Tap **Fixed ✅** on the running cistern → the litres bank into the **Litres Saved scoreboard** (number visibly climbs).
+
+**Say:** "Day to day, it's a 10-second photo report. Every ticket has an owner and a status, nothing gets forgotten, and every open leak is priced in litres and ringgit, live. Fix it, and the litres are banked."
+
+### 1:25–1:45 · Under the hood (credibility, fast)
+
+**Screen:** scroll the detective sheet quickly: contractor playbook → who fixes what → 🇲🇾 live data panel (7,534 ML/day, fetched from data.gov.my).
+
+**Say:** "Rates come from public utility leak tables, ringgit from the real Air Selangor tariff, national figures fetched live from Malaysia's open-data portal. Everything is labelled as an estimate — no fake precision."
+
+### 1:45–2:00 · Real user (close)
+
+**Screen:** screenshots of the real user's session (her actual tickets, her detective run).
+
+**Say:** "Built for one person I actually know — and she's already using it. Her problem is gone: the leak is found, owned, and priced. Next: the family WhatsApp group never sees 'paip bocor' again."
+
+### Recording checklist
+
+- [ ] Phone at 100% + do-not-disturb; laptop recorder ready; 1080p or higher.
+- [ ] Rehearse the detective flow twice — numbers typed wrong on camera waste minutes.
+- [ ] Keep the meter-test numbers exactly 38/24 and 1000→1003/60 — they demo cleanly (suspicious verdict, RM verdict, ticket).
+- [ ] If live data.gov.my is slow, pre-warm once before recording (24h cache kicks in).
+- [ ] Total two takes, pick the better one. Upload unlisted to YouTube, paste the link in the submission form.
 
 ## 8. Repo Reset Checklist
 
-- [ ] Verify the separate BanjirFlow repo is current with this repo's history.
-- [ ] Remove BanjirFlow app code, docs, and assets from this repo (keep history intact — commit window 1–7 Dec is unaffected, history before 1 Dec is allowed to remain).
-- [ ] Scaffold AQUASENSE in `src/`, reuse Vite config + Pages workflow.
-- [ ] Rewrite `README.md` for AQUASENSE.
-- [ ] Update GitHub Pages to serve the new build.
+- [x] Verify the separate BanjirFlow repo is current with this repo's history. (BanjirFlow repo is a separate codebase; this repo's history preserved on `banjirflow-archive` branch.)
+- [x] Remove BanjirFlow app code, docs, and assets from this repo.
+- [x] Scaffold AQUASENSE in `src/`, reuse Vite config + Pages workflow.
+- [x] Rewrite `README.md` for AQUASENSE.
+- [x] Update GitHub Pages to serve the new build. (https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/)
+
+## 9. Status Log
+
+- **5 Dec 2026:** Core app shipped, tested (35 unit tests), deployed live. Leak Detective added from the real user's request: bill comparison + meter test + dye test + contractor playbook + live data.gov.my panel, all priced at the Air Selangor tariff. Real user identified: builder's mother (the original complaint). Remaining: user session + proof, demo video, optional BM toggle.
