@@ -2,11 +2,12 @@ import './style.css';
 import {
   loadTickets, saveTickets, loadRoster, saveRoster,
   createTicket, setTicketStatus, setTicketOwner,
-  STATUSES, STATUS_LABELS, FAULT_TYPES, FAULT_LABELS,
-  SEVERITIES, SEVERITY_LABELS, SPOTS,
+  exportSessionPayload, parseSessionPayload,
+  STATUSES, FAULT_TYPES, SEVERITIES, SPOTS,
 } from './lib/store.js';
 import { litresPerDay, litresWasted, waterScoreboard, isOverdue, needsEscalation, SEVERITY_BASE, TYPE_MULTIPLIER } from './lib/water.js';
-import { seedTickets } from './lib/seed.js';
+import { UMI_ROSTER, umiTickets } from './lib/umiCase.js';
+import { loadLang, saveLang, t as tr, statusLabel, faultLabel, severityLabel, spotLabel } from './lib/i18n.js';
 import { billRM, leakCostRM, TARIFF_NAME, MIN_CHARGE, BLOCKS } from './lib/tariff.js';
 import { compareBills, meterTest, toiletDyeTest, ticketFromMeterTest, CONTRACTOR_PLAYBOOK, RESPONSIBILITY, MY_BENCHMARKS } from './lib/detective.js';
 import { fetchWaterConsumption } from './lib/liveData.js';
@@ -68,6 +69,7 @@ function compressImage(fileOrBlob, maxW = 720, quality = 0.7) {
 // ---------- app state ----------
 let tickets = [];
 let roster = loadRoster();
+let lang = loadLang();
 let detailId = null;      // open detail sheet
 let formOpen = false;     // new-report sheet
 let cameraStream = null;  // live getUserMedia stream
@@ -87,20 +89,27 @@ function renderHeader(root) {
     <div class="logo">💧</div>
     <div>
       <h1>AQUA<span>SENSE</span></h1>
-      <p class="sub">Snap it · Own it · Save every litre</p>
+      <p class="sub">${esc(tr('subtitle', lang))}</p>
     </div>
     <div class="top-actions">
-      <button class="btn small ghost" id="btn-detective">🔍 Bill high?</button>
-      <button class="btn small ghost" id="btn-settings">⚙️ Roster</button>
-      <button class="btn small ghost" id="btn-demo">🌱 Demo</button>
+      <button class="btn small ghost" id="btn-detective">${esc(tr('billHighBtn', lang))}</button>
+      <button class="btn small ghost" id="btn-settings">${esc(tr('rosterBtn', lang))}</button>
+      <button class="btn small ghost" id="btn-demo">${esc(tr('demoBtn', lang))}</button>
+      <button class="btn small ghost" id="btn-lang">${esc(tr('langToggle', lang))}</button>
     </div>`;
   $('#btn-settings', top).onclick = openSettings;
   $('#btn-detective', top).onclick = () => { detectiveOpen = true; render(); };
   $('#btn-demo', top).onclick = () => {
-    tickets = seedTickets();
+    roster = [...UMI_ROSTER];
+    saveRoster(roster);
+    tickets = umiTickets();
     persist();
     render();
-    toast('Demo board loaded');
+    toast(tr('umiLoadedToast', lang));
+  };
+  $('#btn-lang', top).onclick = () => {
+    lang = saveLang(lang === 'bm' ? 'en' : 'bm');
+    render();
   };
   root.appendChild(top);
 }
@@ -111,16 +120,16 @@ function renderScoreboard(root, now) {
   const s = el('div', 'score');
   s.innerHTML = `
     <div class="card saved">
-      <div class="label">Litres saved</div>
+      <div class="label">${esc(tr('litresSaved', lang))}</div>
       <div class="value">${fmtLitres(saved)}</div>
-      <div class="hint">banked by fixed leaks</div>
+      <div class="hint">${esc(tr('savedHint', lang))}</div>
     </div>
     <div class="card wasting">
-      <div class="label">Litres being wasted</div>
+      <div class="label">${esc(tr('litresWasting', lang))}</div>
       <div class="value">${fmtLitres(wasting)}</div>
-      <div class="hint">by open leaks, right now</div>
+      <div class="hint">${esc(tr('wastingHint', lang))}</div>
     </div>
-    <div class="rates-link">🧮 <a href="#" id="rates-link">How we estimate — rates &amp; tariff</a></div>`;
+    <div class="rates-link">🧮 <a href="#" id="rates-link">${esc(tr('ratesLink', lang))}</a></div>`;
   root.appendChild(s);
   $('#rates-link', s).onclick = (e) => { e.preventDefault(); ratesOpen = true; render(); };
 }
@@ -130,37 +139,37 @@ function renderBoard(root, now) {
   const open = tickets.filter((t) => t.status !== 'fixed');
   const fixed = tickets.filter((t) => t.status === 'fixed');
   const board = el('div', 'board');
+  const fixedTitle = tr('fixedSection', lang);
 
   const section = (title, list, hideable) => {
     if (hideable && !showFixed) return;
-    const ct = el('div', 'col-title', `${title} <span class="count">${list.length}</span>${title === 'Fixed' ? ` · <a href="#" id="toggle-fixed" style="color:var(--ink-dim)">${showFixed ? 'hide' : 'show'}</a>` : ''}`);
+    const isFixed = title === fixedTitle;
+    const ct = el('div', 'col-title', `${esc(title)} <span class="count">${list.length}</span>${isFixed ? ` · <a href="#" id="toggle-fixed" style="color:var(--ink-dim)">${showFixed ? esc(tr('hide', lang)) : esc(tr('show', lang))}</a>` : ''}`);
     board.appendChild(ct);
-    if (title === 'Fixed' && showFixed) {
+    if (isFixed && showFixed) {
       const a = $('#toggle-fixed', ct);
       a.onclick = (e) => { e.preventDefault(); showFixed = false; render(); };
-    } else if (title === 'Fixed' && !hideable) {
-      // not reachable
     }
     for (const t of list) board.appendChild(ticketCard(t, now));
   };
 
   if (!tickets.length) {
-    const empty = el('div', 'empty', `<div class="big">🫗</div>No leaks logged yet.<br>See water dripping somewhere? Hit <b>Report leak</b>.`);
+    const empty = el('div', 'empty', `<div class="big">🫗</div>${tr('emptyMsg', lang)}`);
     root.appendChild(empty);
     return;
   }
 
   const escalateRow = tickets.filter((t) => needsEscalation(t, now));
   if (escalateRow.length) {
-    const ct = el('div', 'col-title', `🚨 Escalate — blocked &gt; 3 days <span class="count" style="color:var(--red)">${escalateRow.length}</span>`);
+    const ct = el('div', 'col-title', `${esc(tr('escalateTitle', lang))} <span class="count" style="color:var(--red)">${escalateRow.length}</span>`);
     board.appendChild(ct);
     for (const t of escalateRow) board.appendChild(ticketCard(t, now));
   }
 
-  section('Open', open);
-  if (showFixed && fixed.length) section('Fixed', fixed, false);
+  section(tr('openSection', lang), open);
+  if (showFixed && fixed.length) section(fixedTitle, fixed, false);
   if (!showFixed && fixed.length) {
-    const ct = el('div', 'col-title', `Fixed <span class="count">${fixed.length}</span> · <a href="#" id="show-fixed-again">show</a>`);
+    const ct = el('div', 'col-title', `${esc(fixedTitle)} <span class="count">${fixed.length}</span> · <a href="#" id="show-fixed-again">${esc(tr('show', lang))}</a>`);
     board.appendChild(ct);
     $('#show-fixed-again', ct).onclick = (e) => { e.preventDefault(); showFixed = true; render(); };
   }
@@ -179,9 +188,9 @@ function ticketCard(t, now) {
 
   const body = el('div', 'body');
   const badges = [
-    `<span class="badge ${t.status}">${STATUS_LABELS[t.status]}</span>`,
-    overdue ? `<span class="badge overdue">⏰ 48h+ no move</span>` : '',
-    escalate ? `<span class="badge escalate">🚨 Escalate</span>` : '',
+    `<span class="badge ${t.status}">${esc(statusLabel(t.status, lang))}</span>`,
+    overdue ? `<span class="badge overdue">${esc(tr('overdueBadge', lang))}</span>` : '',
+    escalate ? `<span class="badge escalate">${esc(tr('escalateBadge', lang))}</span>` : '',
   ].filter(Boolean).join(' ');
 
   const waste = litresWasted(t, now);
@@ -189,15 +198,15 @@ function ticketCard(t, now) {
   const cost = leakCostRM(litresPerDay(t));
   const wasteLine =
     t.status === 'fixed'
-      ? `<span>✅ saved ~${fmtLitres(waste)} ≈ ${fmtRM(leakCostRM(waste / 30) * 30)}</span>`
-      : `<span>💧 ~${fmtLitres(waste)} wasted${live}</span> · ~${fmtLitres(litresPerDay(t))}/day ≈ ${fmtRM(cost)}/mo`;
+      ? `<span>✅ ${esc(tr('savedPrefix', lang))} ~${fmtLitres(waste)} ≈ ${fmtRM(leakCostRM(waste / 30) * 30)}</span>`
+      : `<span>💧 ~${fmtLitres(waste)} ${esc(tr('wastedPrefix', lang))}${live}</span> · ~${fmtLitres(litresPerDay(t))}${esc(tr('perDay', lang))} ≈ ${fmtRM(cost)}${esc(tr('perMo', lang))}`;
 
   body.innerHTML = `
     <div class="row1">
-      <span class="fault">${FAULT_LABELS[t.faultType]} · ${SEVERITY_LABELS[t.severity]}</span>
+      <span class="fault">${esc(faultLabel(t.faultType, lang))} · ${esc(severityLabel(t.severity, lang))}</span>
       ${badges}
     </div>
-    <div class="meta">📍 ${esc(t.spot)} · <span class="owner">${esc(t.owner)}</span> · ${fmtAgo(t.createdAt, now)}</div>
+    <div class="meta">📍 ${esc(spotLabel(t.spot, lang))} · <span class="owner">${esc(t.owner)}</span> · ${fmtAgo(t.createdAt, now)}</div>
     <div class="waste">${wasteLine}</div>`;
 
   card.append(thumb, body);
@@ -219,27 +228,27 @@ function renderDetail(root) {
 
   inner.innerHTML = `
     ${photoHtml}
-    <h2 style="margin-top:12px">${FAULT_LABELS[t.faultType]} · ${SEVERITY_LABELS[t.severity]} <span class="badge ${t.status}">${STATUS_LABELS[t.status]}</span></h2>
-    <p class="meta" style="color:var(--ink-dim);font-size:13px;margin:0 0 6px">📍 ${esc(t.spot)} · 📅 reported ${fmtAgo(t.createdAt, now)}</p>
+    <h2 style="margin-top:12px">${esc(faultLabel(t.faultType, lang))} · ${esc(severityLabel(t.severity, lang))} <span class="badge ${t.status}">${esc(statusLabel(t.status, lang))}</span></h2>
+    <p class="meta" style="color:var(--ink-dim);font-size:13px;margin:0 0 6px">📍 ${esc(spotLabel(t.spot, lang))} · 📅 ${esc(tr('reported', lang))} ${fmtAgo(t.createdAt, now)}</p>
     ${t.note ? `<p style="font-size:13.5px;color:var(--ink)">${esc(t.note)}</p>` : ''}
-    <div class="field"><span class="flabel">Owner</span>
+    <div class="field"><span class="flabel">${esc(tr('owner', lang))}</span>
       <select id="detail-owner">${roster.map((n) => `<option ${n === t.owner ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
     </div>
-    <div class="field"><span class="flabel">Status</span>
-      <div class="status-row">${STATUSES.map((s) => `<button class="btn small ${s === t.status ? 'primary' : ''}" data-status="${s}">${STATUS_LABELS[s]}</button>`).join('')}</div>
+    <div class="field"><span class="flabel">${esc(tr('status', lang))}</span>
+      <div class="status-row">${STATUSES.map((s) => `<button class="btn small ${s === t.status ? 'primary' : ''}" data-status="${s}">${esc(statusLabel(s, lang))}</button>`).join('')}</div>
     </div>
     <div class="waste" style="font-size:15px;font-weight:800;color:${t.status === 'fixed' ? 'var(--green)' : 'var(--aqua)'}">
       ${t.status === 'fixed'
-        ? `✅ ~${fmtLitres(litresWasted(t, now))} saved`
-        : `💧 ~${fmtLitres(litresWasted(t, now))} wasted so far · ~${fmtLitres(litresPerDay(t))}/day ≈ ${fmtRM(leakCostRM(litresPerDay(t)))}/mo`}
+        ? `✅ ~${fmtLitres(litresWasted(t, now))} ${esc(tr('savedPrefix', lang))}`
+        : `💧 ~${fmtLitres(litresWasted(t, now))} ${esc(tr('wastedSoFar', lang))} · ~${fmtLitres(litresPerDay(t))}${esc(tr('perDay', lang))} ≈ ${fmtRM(leakCostRM(litresPerDay(t)))}${esc(tr('perMo', lang))}`}
     </div>
     <div class="hist">
-      <div class="h-title">History</div>
-      ${[...t.history].reverse().map((h) => `<div class="h-item"><span>${new Date(h.at).toLocaleString()}</span><span class="st">${STATUS_LABELS[h.status] ?? h.status}</span><span>· ${esc(h.by)}</span></div>`).join('')}
+      <div class="h-title">${esc(tr('history', lang))}</div>
+      ${[...t.history].reverse().map((h) => `<div class="h-item"><span>${new Date(h.at).toLocaleString()}</span><span class="st">${esc(statusLabel(h.status, lang))}</span><span>· ${esc(h.by)}</span></div>`).join('')}
     </div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-      <button class="btn primary" id="detail-close" style="flex:1">Close</button>
-      <button class="btn danger" id="detail-delete">Delete</button>
+      <button class="btn primary" id="detail-close" style="flex:1">${esc(tr('close', lang))}</button>
+      <button class="btn danger" id="detail-delete">${esc(tr('del', lang))}</button>
     </div>`;
 
   sheet.appendChild(inner);
@@ -273,29 +282,29 @@ function renderForm(root) {
   const sheet = el('div', 'sheet');
   const inner = el('div', 'sheet-inner');
   inner.innerHTML = `
-    <h2>📸 Report a leak</h2>
+    <h2>${esc(tr('reportTitle', lang))}</h2>
     <div class="field" id="form-photo-slot">
-      <div class="photo-slot" id="photo-slot">📷 Take / choose photo</div>
+      <div class="photo-slot" id="photo-slot">${esc(tr('photoPrompt', lang))}</div>
       <input type="file" accept="image/*" capture="environment" id="photo-input" hidden>
     </div>
-    <div class="field"><span class="flabel">Fault type</span>
-      <div class="chips" id="chips-fault">${FAULT_TYPES.map((f) => `<button class="chip" data-fault="${f}">${FAULT_ICONS[f]} ${FAULT_LABELS[f]}</button>`).join('')}</div>
+    <div class="field"><span class="flabel">${esc(tr('faultType', lang))}</span>
+      <div class="chips" id="chips-fault">${FAULT_TYPES.map((f) => `<button class="chip" data-fault="${f}">${FAULT_ICONS[f]} ${esc(faultLabel(f, lang))}</button>`).join('')}</div>
     </div>
-    <div class="field"><span class="flabel">Severity</span>
-      <div class="chips" id="chips-sev">${SEVERITIES.map((s) => `<button class="chip" data-sev="${s}">${SEVERITY_LABELS[s]}</button>`).join('')}</div>
+    <div class="field"><span class="flabel">${esc(tr('severity', lang))}</span>
+      <div class="chips" id="chips-sev">${SEVERITIES.map((s) => `<button class="chip" data-sev="${s}">${esc(severityLabel(s, lang))}</button>`).join('')}</div>
     </div>
-    <div class="field"><span class="flabel">Spot</span>
-      <div class="chips" id="chips-spot">${SPOTS.map((s) => `<button class="chip" data-spot="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    <div class="field"><span class="flabel">${esc(tr('spot', lang))}</span>
+      <div class="chips" id="chips-spot">${SPOTS.map((s) => `<button class="chip" data-spot="${esc(s)}">${esc(spotLabel(s, lang))}</button>`).join('')}</div>
     </div>
-    <div class="field"><span class="flabel">Assign to</span>
+    <div class="field"><span class="flabel">${esc(tr('assignTo', lang))}</span>
       <select id="form-owner">${roster.map((n) => `<option>${esc(n)}</option>`).join('')}</select>
     </div>
-    <div class="field"><span class="flabel">Note (optional)</span>
-      <textarea id="form-note" placeholder="e.g. Tap won't close fully, drips all night"></textarea>
+    <div class="field"><span class="flabel">${esc(tr('noteOpt', lang))}</span>
+      <textarea id="form-note" placeholder="${esc(tr('notePlaceholder', lang))}"></textarea>
     </div>
     <div style="display:flex;gap:8px">
-      <button class="btn primary" id="form-submit" style="flex:1" disabled>Create ticket</button>
-      <button class="btn ghost" id="form-cancel">Cancel</button>
+      <button class="btn primary" id="form-submit" style="flex:1" disabled>${esc(tr('createTicket', lang))}</button>
+      <button class="btn ghost" id="form-cancel">${esc(tr('cancel', lang))}</button>
     </div>`;
 
   const sel = { faultType: null, severity: null, spot: null };
@@ -418,15 +427,23 @@ function renderSettings(root) {
   const sheet = el('div', 'sheet');
   const inner = el('div', 'sheet-inner');
   inner.innerHTML = `
-    <h2>⚙️ Site &amp; roster</h2>
-    <p class="meta" style="color:var(--ink-dim);font-size:13px;margin:0 0 12px">Who can be assigned leak fixes at this site.</p>
+    <h2>${esc(tr('rosterTitle', lang))}</h2>
+    <p class="meta" style="color:var(--ink-dim);font-size:13px;margin:0 0 12px">${esc(tr('rosterSub', lang))}</p>
     <div id="roster-list"></div>
     <div class="roster-row" style="margin-top:10px">
-      <input type="text" id="roster-new" placeholder="Add name…">
-      <button class="btn small" id="roster-add">Add</button>
+      <input type="text" id="roster-new" placeholder="${esc(tr('addNamePlaceholder', lang))}">
+      <button class="btn small" id="roster-add">${esc(tr('add', lang))}</button>
+    </div>
+    <div class="dstep" style="margin-top:16px">
+      <div class="dstep-title">${esc(tr('backupTitle', lang))}</div>
+      <p class="dhow-p">${esc(tr('backupSub', lang))}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn small" id="btn-export-json" style="flex:1">${esc(tr('exportJson', lang))}</button>
+        <label class="btn small" style="flex:1;text-align:center;margin:0">${esc(tr('importJson', lang))}<input type="file" accept="application/json,.json" id="input-import-json" hidden></label>
+      </div>
     </div>
     <div style="display:flex;gap:8px;margin-top:16px">
-      <button class="btn primary" id="roster-done" style="flex:1">Done</button>
+      <button class="btn primary" id="roster-done" style="flex:1">${esc(tr('done', lang))}</button>
     </div>`;
 
   const list = $('#roster-list', inner);
@@ -436,6 +453,7 @@ function renderSettings(root) {
       const row = el('div', 'roster-row');
       row.style.marginBottom = '8px';
       const inp = el('input');
+      inp.type = 'text';
       inp.value = name;
       inp.oninput = () => (roster[i] = inp.value);
       const del = el('button', 'btn small danger', '✕');
@@ -453,6 +471,36 @@ function renderSettings(root) {
     saveRoster(roster);
     $('#roster-new', inner).value = '';
     redraw();
+  };
+  $('#btn-export-json', inner).onclick = () => {
+    const payload = exportSessionPayload(tickets, roster);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'aquasense-session.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Session JSON exported');
+  };
+  $('#input-import-json', inner).onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const raw = await file.text();
+    const res = parseSessionPayload(raw);
+    if (!res.ok) {
+      toast(res.error);
+      return;
+    }
+    tickets = res.tickets;
+    if (res.roster.length) {
+      roster = res.roster;
+      saveRoster(roster);
+    }
+    persist();
+    settingsOpen = false;
+    render();
+    toast(`Imported ${tickets.length} tickets`);
   };
   $('#roster-done', inner).onclick = () => {
     saveRoster(roster);
@@ -476,58 +524,58 @@ function renderDetective(root) {
   const inner = el('div', 'sheet-inner');
   inner.innerHTML = `
     <div class="detective-head">
-      <h2>🔍 Leak Detective</h2>
-      <p class="dsub">Bill naik tapi tak nampak mana bocor? Find a hidden leak in 3 steps — no tools, no plumber yet.</p>
+      <h2>${esc(tr('detectiveTitle', lang))}</h2>
+      <p class="dsub">${esc(tr('detectiveSub', lang))}</p>
     </div>
 
     <div class="dstep" id="dstep1">
-      <div class="dstep-title">STEP 1 · Compare your last two bills</div>
-      <div class="field"><span class="flabel">Last month's usage (m³ — on your Air Selangor bill)</span>
+      <div class="dstep-title">${esc(tr('step1Title', lang))}</div>
+      <div class="field"><span class="flabel">${esc(tr('lastBillLabel', lang))}</span>
         <input type="number" id="dc-last" inputmode="decimal" min="0" step="0.5" placeholder="e.g. 38">
       </div>
-      <div class="field"><span class="flabel">Month before (m³)</span>
+      <div class="field"><span class="flabel">${esc(tr('prevBillLabel', lang))}</span>
         <input type="number" id="dc-prev" inputmode="decimal" min="0" step="0.5" placeholder="e.g. 24">
       </div>
       <div id="dc-bill-verdict" class="dverdict" hidden></div>
     </div>
 
     <div class="dstep" id="dstep2">
-      <div class="dstep-title">STEP 2 · Meter test <span class="dwhy">— Air Selangor's official DIY method</span></div>
+      <div class="dstep-title">${esc(tr('step2Title', lang))} <span class="dwhy">${esc(tr('step2Why', lang))}</span></div>
       <ol class="dhow">
         <li>Close <b>every</b> tap, the washing machine, and don't flush.</li>
         <li>Keep the <b>main valve OPEN</b> (this is what makes it a leak test).</li>
         <li>Read your meter (use the small red sub-dial / decimal digits).</li>
         <li>Press <b>Start</b>, wait at least 30–60 min, read again.</li>
       </ol>
-      <div class="field"><span class="flabel">Meter reading — start (litres)</span>
+      <div class="field"><span class="flabel">${esc(tr('startReadLabel', lang))}</span>
         <input type="number" id="dc-start" inputmode="numeric" step="1" placeholder="e.g. 45821">
       </div>
-      <div class="field"><span class="flabel">Meter reading — end (litres)</span>
+      <div class="field"><span class="flabel">${esc(tr('endReadLabel', lang))}</span>
         <input type="number" id="dc-end" inputmode="numeric" step="1" placeholder="after waiting…">
       </div>
-      <div class="field"><span class="flabel">Minutes waited</span>
+      <div class="field"><span class="flabel">${esc(tr('minsLabel', lang))}</span>
         <input type="number" id="dc-mins" inputmode="numeric" min="0" step="1" value="60">
       </div>
-      <button class="btn primary" id="dc-run" style="width:100%">⚖️ Run the test</button>
+      <button class="btn primary" id="dc-run" style="width:100%">${esc(tr('runTestBtn', lang))}</button>
       <div id="dc-meter-verdict" class="dverdict" hidden></div>
     </div>
 
     <div class="dstep" id="dstep3">
-      <div class="dstep-title">STEP 3 (optional) · Toilet dye test</div>
-      <p class="dhow-p">Drop food colouring into the cistern. Don't flush. Check the bowl after 15–20 min.</p>
+      <div class="dstep-title">${esc(tr('step3Title', lang))}</div>
+      <p class="dhow-p">${esc(tr('dyePrompt', lang))}</p>
       <div class="chips" id="dc-dye">
-        <button class="chip" data-dye="yes">Colour appeared in bowl</button>
-        <button class="chip" data-dye="no">Water stayed clear</button>
+        <button class="chip" data-dye="yes">${esc(tr('dyeYes', lang))}</button>
+        <button class="chip" data-dye="no">${esc(tr('dyeNo', lang))}</button>
       </div>
       <div id="dc-dye-verdict" class="dverdict" hidden></div>
     </div>
 
     <div id="dc-createrow" hidden>
-      <button class="btn primary" id="dc-create" style="width:100%">📋 Log this leak as a tracked ticket</button>
+      <button class="btn primary" id="dc-create" style="width:100%">${esc(tr('logLeakBtn', lang))}</button>
     </div>
 
     <div class="dstep">
-      <div class="dstep-title">🧰 What a contractor does physically</div>
+      <div class="dstep-title">${esc(tr('contractorTitle', lang))}</div>
       <p class="dhow-p">If the leak hides in a wall or under the floor, this is how plumbers pinpoint it without smashing everything:</p>
       ${CONTRACTOR_PLAYBOOK.map((s) => `
         <div class="playbook">
@@ -537,7 +585,7 @@ function renderDetective(root) {
     </div>
 
     <div class="dstep">
-      <div class="dstep-title">📞 Who fixes it?</div>
+      <div class="dstep-title">${esc(tr('whoFixesTitle', lang))}</div>
       ${RESPONSIBILITY.map((r) => `
         <div class="playbook">
           <div class="pb-icon">${r.icon}</div>
@@ -546,13 +594,13 @@ function renderDetective(root) {
     </div>
 
     <div class="dstep">
-      <div class="dstep-title">🇲🇾 How Malaysia uses water <span class="dwhy" id="dc-live-src">— live from data.gov.my</span></div>
+      <div class="dstep-title">${esc(tr('liveDataTitle', lang))} <span class="dwhy" id="dc-live-src">— live from data.gov.my</span></div>
       <div id="dc-live">
         <div class="pb-body">Loading official SPAN/DOSM figures…</div>
       </div>
     </div>
 
-    <button class="btn ghost" id="dc-close" style="width:100%;margin-top:8px">Close</button>`;
+    <button class="btn ghost" id="dc-close" style="width:100%;margin-top:8px">${esc(tr('close', lang))}</button>`;
 
   sheet.appendChild(inner);
   sheet.onclick = (e) => { if (e.target === sheet) { detectiveOpen = false; render(); } };
@@ -694,7 +742,7 @@ let ratesOpen = false;
 
 // ---------- fab ----------
 function renderFab(root) {
-  const fab = el('button', 'btn primary fab', '📷 Report leak');
+  const fab = el('button', 'btn primary fab', esc(tr('reportFab', lang)));
   fab.onclick = () => { formOpen = true; render(); };
   root.appendChild(fab);
 }
@@ -728,4 +776,56 @@ function render() {
 
 // ---------- boot ----------
 tickets = loadTickets();
+
+const params = new URLSearchParams(window.location.search);
+if (params.get('lang') === 'bm' || params.get('lang') === 'en') {
+  lang = saveLang(params.get('lang'));
+}
+if (params.get('case') === 'umi') {
+  roster = [...UMI_ROSTER];
+  saveRoster(roster);
+  tickets = umiTickets();
+  persist();
+}
+if (params.get('view') === 'detective') {
+  detectiveOpen = true;
+}
+if (params.get('detail') === 'fixed') {
+  const fx = tickets.find((tk) => tk.status === 'fixed');
+  if (fx) detailId = fx.id;
+}
+
 render();
+
+// Pre-fill Leak Detective deep-link inputs when present in URL query params.
+if (detectiveOpen) {
+  const last = params.get('last');
+  const prev = params.get('prev');
+  if (last && prev) {
+    const li = $('#dc-last');
+    const pi = $('#dc-prev');
+    if (li && pi) {
+      li.value = last;
+      pi.value = prev;
+      li.oninput?.();
+    }
+  }
+  const start = params.get('start');
+  const end = params.get('end');
+  const mins = params.get('mins');
+  if (start && end) {
+    const si = $('#dc-start');
+    const ei = $('#dc-end');
+    const mi = $('#dc-mins');
+    if (si && ei) {
+      si.value = start;
+      ei.value = end;
+      if (mi && mins) mi.value = mins;
+      $('#dc-run')?.click();
+    }
+  }
+  const dye = params.get('dye');
+  if (dye === 'yes' || dye === 'no') {
+    $(`#dc-dye [data-dye="${dye}"]`)?.click();
+  }
+}

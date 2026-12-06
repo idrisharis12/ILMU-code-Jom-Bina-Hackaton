@@ -5,7 +5,8 @@
 Solo builder submission by **Team `6ix7even`** (`@idrisharis12` — Blakie / Idris Haris) for the **ILMUcode: Jom Bina Hackathon 2026** organized by **YTL AI Labs** (`Track: ILMUcode`).
 
 - **Live Web App (GitHub Pages):** [https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/](https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/)
-- **One real user's story:** see §Real User below.
+- **Preloaded Household Case (BM):** [https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/?case=umi&lang=bm](https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/?case=umi&lang=bm)
+- **One real user's story & Phase 3 proof:** [docs/proof/REAL_USER_PROOF.md](docs/proof/REAL_USER_PROOF.md)
 - **Project plan & brainstorm:** [docs/AQUASENSE_PLAN.md](docs/AQUASENSE_PLAN.md)
 
 ---
@@ -28,6 +29,7 @@ AQUASENSE replaces that with a **10-second report loop with ownership, a scorebo
 2. **Own it:** the ticket gets an owner from the site roster and a status: `New → Acknowledged → In Progress → Blocked → Fixed`.
 3. **See it at a glance:** board shows open vs blocked, overdue highlighting (48h with no movement), escalation for blocked > 3 days, and per-ticket history.
 4. **The water hook — the twist:** every open ticket shows an **estimated litres-wasted counter climbing live**, priced in **ringgit at the real Air Selangor tariff**. Fix it, and the litres are **banked into a Litres Saved scoreboard**.
+5. **Bilingual & portable:** one-tap **`🇲🇾 BM / 🇬🇧 EN`** toggle for Malaysian households plus **`📤 Export / 📥 Import JSON`** session backup inside `⚙️ Roster` so a logbook can move across family phones without a backend.
 
 ### 🔍 Leak Detective — "bil air tinggi, tapi x dapat detect kat mane kebocoran"
 
@@ -64,11 +66,13 @@ No accounts, no server, no analytics. Photos and tickets stay in this browser's 
 
 ```bash
 npm install
-npm test        # 35 unit tests: water math, tariff, detective, statuses & store
+npm test        # 40 unit tests: water math, tariff, detective, i18n, session JSON & store
 npm run dev     # Vite dev server
 npm run build   # Production bundle into dist/ (deployed via GitHub Pages)
 ```
 
 ## Real User
 
-The original idea came from a real complaint — *"bil air tinggi tetapi x dapat detect kat mane kebocoran paip di rumah berlaku"* (high water bill, can't find where the pipe leaks). Proof of real use at submission: screenshots + quote.
+> **One-line summary:** Built for my mother (**Umi**) at our Selangor family home after her monthly Air Selangor water bill jumped from `24 m³` to `38 m³` with no visible indoor drip — pairing Air Selangor's DIY meter leak test with an owned household leak logbook in Bahasa Melayu & English.
+
+The original idea came from a real complaint — *"bil air tinggi tetapi x dapat detect kat mane kebocoran paip di rumah berlaku"* (high water bill, can't find where the pipe leaks). Full Phase 3 walkthrough, importable household session JSON ([umi-household-session.json](docs/proof/umi-household-session.json)), UX friction fixes, and mobile screenshots are archived in [docs/proof/REAL_USER_PROOF.md](docs/proof/REAL_USER_PROOF.md).

@@ -48,7 +48,7 @@ export function saveTickets(tickets) {
 export function loadRoster() {
   const r = read(ROSTER_KEY);
   if (Array.isArray(r) && r.length) return r;
-  return ['Pak Long', 'Abang Lan', 'Owner'];
+  return ['Umi', 'Idris', 'Abah', 'Encik Razak (Plumber SPAN)'];
 }
 
 export function saveRoster(names) {
@@ -98,4 +98,46 @@ export function setTicketStatus(tickets, id, status, now = Date.now()) {
 /** Reassign owner. */
 export function setTicketOwner(tickets, id, owner) {
   return tickets.map((t) => (t.id === id ? { ...t, owner } : t));
+}
+
+/** Export tickets + roster into a portable JSON payload for backup or sharing. */
+export function exportSessionPayload(tickets, roster, meta = {}) {
+  return {
+    app: 'aquasense',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    roster: Array.isArray(roster) ? roster : [],
+    tickets: Array.isArray(tickets) ? tickets : [],
+    ...meta,
+  };
+}
+
+/** Validate and parse an imported JSON session string. */
+export function parseSessionPayload(raw) {
+  let obj;
+  try {
+    obj = JSON.parse(raw);
+  } catch {
+    return { ok: false, error: 'Invalid JSON file' };
+  }
+  if (!obj || typeof obj !== 'object' || !Array.isArray(obj.tickets)) {
+    return { ok: false, error: 'Missing tickets array in session file' };
+  }
+  for (const tk of obj.tickets) {
+    if (
+      !tk ||
+      typeof tk !== 'object' ||
+      typeof tk.id !== 'string' ||
+      typeof tk.faultType !== 'string' ||
+      typeof tk.severity !== 'string' ||
+      typeof tk.status !== 'string' ||
+      typeof tk.createdAt !== 'number'
+    ) {
+      return { ok: false, error: 'Invalid ticket structure in session file' };
+    }
+  }
+  const roster = Array.isArray(obj.roster)
+    ? obj.roster.filter((n) => typeof n === 'string' && n.trim())
+    : [];
+  return { ok: true, tickets: obj.tickets, roster };
 }
