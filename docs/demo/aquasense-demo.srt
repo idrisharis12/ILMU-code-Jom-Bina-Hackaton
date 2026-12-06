@@ -1,0 +1,135 @@
+1
+00:00:02,261 --> 00:00:05,241
+Umi: "Bil air tinggi tetapi tak dapat detect kat"
+
+2
+00:00:05,261 --> 00:00:07,856
+Umi: "mana kebocoran paip di rumah berlaku"
+
+3
+00:00:09,141 --> 00:00:12,597
+That message is from Umi my mother Her
+
+4
+00:00:12,617 --> 00:00:15,019
+monthly Air Selangor bill jumped from 24 to
+
+5
+00:00:15,039 --> 00:00:18,273
+38 cubic metres with no visible drip indoors
+
+6
+00:00:18,934 --> 00:00:22,586
+And in Malaysian homes hostels and shops leaks
+
+7
+00:00:22,606 --> 00:00:24,874
+reported in WhatsApp chats get a reaction and
+
+8
+00:00:24,894 --> 00:00:26,309
+nobody owns the fix
+
+9
+00:00:28,601 --> 00:00:32,738
+AQUASENSE starts with Leak Detective Entering 38 against
+
+10
+00:00:32,758 --> 00:00:36,098
+24 cubic metres flags a suspicious 14-thousand-litre
+
+11
+00:00:36,118 --> 00:00:38,754
+jump estimated at RM47 .
+
+12
+00:00:38,774 --> 00:00:42,548
+83 on the official SPAN tariff Next Air
+
+13
+00:00:42,568 --> 00:00:49,647
+Selangor's 60-minute DIY meter test 45,821 to 45,824
+
+14
+00:00:49,667 --> 00:00:52,861
+litres proves 72 litres per day is escaping
+
+15
+00:00:52,881 --> 00:00:54,870
+on our side of the meter and logs
+
+16
+00:00:54,890 --> 00:00:56,383
+an owned ticket in one tap
+
+17
+00:00:58,812 --> 00:01:01,325
+Day to day it's a ten-second photo logbook
+
+18
+00:01:01,345 --> 00:01:04,679
+in English and Bahasa Melayu Snap or attach
+
+19
+00:01:04,699 --> 00:01:07,542
+a leak photo pick Tangki Tandas and Mengalir
+
+20
+00:01:07,646 --> 00:01:10,940
+and assign an owner Stale tickets highlight after
+
+21
+00:01:10,960 --> 00:01:13,943
+48 hours while open leaks tick up in litres
+
+22
+00:01:13,962 --> 00:01:16,922
+and ringgit live When Idris fixes the worn
+
+23
+00:01:16,942 --> 00:01:19,824
+cistern flapper and taps Selesai those litres bank
+
+24
+00:01:19,844 --> 00:01:21,895
+straight into the Litres Saved scoreboard
+
+25
+00:01:24,064 --> 00:01:26,700
+Under the hood everything runs client-side with zero
+
+26
+00:01:26,720 --> 00:01:30,244
+accounts and zero backend risk Public utility leak
+
+27
+00:01:30,264 --> 00:01:32,933
+rates pair with SPAN tariff tiers live national
+
+28
+00:01:32,953 --> 00:01:36,907
+demand from data.gov.my and portable JSON export across
+
+29
+00:01:36,927 --> 00:01:37,906
+family phones
+
+30
+00:01:39,680 --> 00:01:41,910
+Built in one week with ILMUcode for someone
+
+31
+00:01:41,930 --> 00:01:46,565
+I actually know At Rumah Umi 1,600 litres
+
+32
+00:01:46,585 --> 00:01:48,872
+are already saved the hidden yard pipe is
+
+33
+00:01:48,892 --> 00:01:50,997
+assigned to a SPAN plumber and no paip
+
+34
+00:01:51,017 --> 00:01:52,978
+bocor message gets lost again

@@ -14,9 +14,11 @@
 
 ## 2. Demo Video (<= 2 Minutes — Section 9.1(3))
 
-- **Mastered File:** `docs/demo/aquasense-demo.mp4`
-- **Specs:** `1920×1080` Full HD · `30 fps` · H.264 (`yuv420p`) + AAC `192 kbps` (`-16 LUFS` normalized) · **`1:51.7` (`111.68s`)** · `8.51 MB`
-- **Upload Step:** Upload `docs/demo/aquasense-demo.mp4` as an Unlisted video on YouTube (or directly to the portal video field) and paste the link on `https://hackathon.ilmu.ai`.
+- **Mastered File (v2 — Transitions + Word-Highlighted Subtitles):** `docs/demo/aquasense-demo.mp4`
+- **Subtitle Sidecars (for YouTube CC / Players):** `docs/demo/aquasense-demo.srt` · `docs/demo/aquasense-demo.vtt` (also muxed into the MP4 as an embedded `mov_text` soft-subtitle track alongside the burned-in word-highlighted karaoke captions)
+- **Specs:** `1920×1080` Full HD · `30 fps` · H.264 (`yuv420p`) + AAC `192 kbps` (`-16 LUFS` normalized) · **`1:55.7` (`115.67s`)** · `8.45 MB`
+- **Production Highlights:** Kinetic water-ripple hero intro, 5 fullscreen FFmpeg `xfade` scene transitions (`circleopen`, `smoothleft`, `smoothup`, `zoomin`, `smoothright`) with subtle transition chimes, `ui-motion` / `emilkowalski-motion` staggered card entrances, live Playwright choreography, validated Archify showcase diagram, and exact millisecond `WordBoundary` active-word highlighting (`Emerald` for Umi's BM quote, `Aqua` for narration).
+- **Upload Step:** Upload `docs/demo/aquasense-demo.mp4` (and optionally `docs/demo/aquasense-demo.srt`) as an Unlisted video on YouTube or directly to the portal video field, and paste the link on `https://hackathon.ilmu.ai`.
 
 ---
 
