@@ -6,8 +6,12 @@ Solo builder submission by **Team `6ix7even`** (`@idrisharis12` — Blakie / Idr
 
 - **Live Web App (GitHub Pages):** [https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/](https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/)
 - **Preloaded Household Case (BM):** [https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/?case=umi&lang=bm](https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/?case=umi&lang=bm)
+- **2-Minute Demo Video (1080p MP4, `1:51`):** [docs/demo/aquasense-demo.mp4](docs/demo/aquasense-demo.mp4) · [Submission Package](docs/demo/SUBMISSION_PACKAGE.md)
+- **Interactive Architecture Workflow:** [docs/demo/aquasense-workflow.html](docs/demo/aquasense-workflow.html)
 - **One real user's story & Phase 3 proof:** [docs/proof/REAL_USER_PROOF.md](docs/proof/REAL_USER_PROOF.md)
 - **Project plan & brainstorm:** [docs/AQUASENSE_PLAN.md](docs/AQUASENSE_PLAN.md)
+
+![AQUASENSE live demo preview](docs/demo/aquasense-preview.gif)
 
 ---
 

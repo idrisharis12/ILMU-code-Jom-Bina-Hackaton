@@ -1,0 +1,58 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "AQUASENSE Leak Diagnosis and Conservation Loop",
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "output": "docs/demo/aquasense-workflow.html"
+  },
+  "lanes": [
+    { "id": "intake", "label": "Household Intake" },
+    { "id": "engine", "label": "Diagnosis & Tariff Engine" },
+    { "id": "storage", "label": "Local State & Open Data" }
+  ],
+  "phases": [
+    { "id": "capture", "label": "Capture + Test", "fromCol": 0, "toCol": 1 },
+    { "id": "compute", "label": "Price + Assign", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "conserve", "label": "Track + Bank", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["complaint", "detective", "tariff", "ticket", "board", "scoreboard"],
+  "nodes": [
+    { "id": "complaint", "lane": "intake", "col": 0, "type": "external", "label": "High Bill / Drip", "sublabel": "Camera or meter check", "width": 146 },
+    { "id": "detective", "lane": "intake", "col": 1, "type": "frontend", "label": "Leak Detective", "sublabel": "60m meter + dye test", "width": 146 },
+    { "id": "tariff", "lane": "engine", "col": 2, "type": "backend", "label": "SPAN Tariff Math", "sublabel": "RM0.65 / 1.62 / 3.51", "tag": "water.js + tariff.js", "width": 148 },
+    { "id": "ticket", "lane": "engine", "col": 3, "type": "backend", "label": "Owned Ticket", "sublabel": "Roster + BM/EN UI", "width": 146 },
+    { "id": "board", "lane": "engine", "col": 4, "type": "security", "label": "Status & Escalation", "sublabel": "48h overdue · 3d blocked", "width": 152 },
+    { "id": "scoreboard", "lane": "intake", "col": 5, "type": "frontend", "label": "Litres Saved", "sublabel": "Live waste to banked RM", "width": 148 },
+    { "id": "datagov", "lane": "storage", "col": 2, "type": "cloud", "label": "data.gov.my API", "sublabel": "SPAN/DOSM 7,534 MLD", "width": 148 },
+    { "id": "localstore", "lane": "storage", "col": 4, "type": "database", "label": "Browser Storage", "sublabel": "localStorage + JSON sync", "width": 152 }
+  ],
+  "edges": [
+    { "id": "e1", "from": "complaint", "to": "detective", "label": "log or test", "variant": "default" },
+    { "id": "e2", "from": "detective", "to": "tariff", "label": "L/day rate", "variant": "emphasis" },
+    { "id": "e3", "from": "tariff", "to": "ticket", "label": "RM/mo cost", "variant": "emphasis" },
+    { "id": "e4", "from": "ticket", "to": "board", "label": "assign owner", "variant": "default" },
+    { "id": "e5", "from": "board", "to": "scoreboard", "label": "mark fixed", "variant": "emphasis" },
+    { "id": "e6", "from": "datagov", "to": "tariff", "label": "national context", "variant": "dashed" },
+    { "id": "e7", "from": "board", "to": "localstore", "label": "persist + export", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Zero-Backend Architecture",
+      "items": [
+        "100% client-side Vite + Vanilla JS on GitHub Pages",
+        "No accounts, no server secrets, portable JSON session sync"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Grounded Malaysian Water Math",
+      "items": [
+        "SPAN-approved Air Selangor domestic block tariff (eff. Sep 2025)",
+        "Live SPAN/DOSM demand feed via api.data.gov.my with 24h cache"
+      ]
+    }
+  ]
+}
