@@ -1,13 +1,13 @@
-# AQUASENSE · Snap it · Own it · Save every litre
+# AQUASENSE PRO · Commercial Water Leak & Facilities Intelligence
 
-> **A photo-first water leak & facilities fault logbook: snap the leak, it becomes someone's job, and the app counts the litres saved when it's fixed.** Plus a **Leak Detective** for the invisible case — *"bill is high, but can't find where the pipe leaks."*
+> **An offline-first commercial & household water leak platform: snap the leak, price it at official Malaysian SPAN domestic or commercial tariffs, dispatch a SPAN plumber via WhatsApp, and bank every litre & kg CO₂e saved.**
 
 Solo builder submission by **Team `6ix7even`** (`@idrisharis12` — Blakie / Idris Haris) for the **ILMUcode: Jom Bina Hackathon 2026** organized by **YTL AI Labs** (`Track: ILMUcode`).
 
-- **Live Web App (GitHub Pages):** [https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/](https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/)
-- **Preloaded Household Case (BM):** [https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/?case=umi&lang=bm](https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/?case=umi&lang=bm)
-- **2-Minute Demo Video (1080p MP4, `1:55`, transitions + word-highlighted subtitles):** [docs/demo/aquasense-demo.mp4](docs/demo/aquasense-demo.mp4) · [SRT](docs/demo/aquasense-demo.srt) · [VTT](docs/demo/aquasense-demo.vtt) · [Submission Package](docs/demo/SUBMISSION_PACKAGE.md)
-- **Interactive Architecture Workflow:** [docs/demo/aquasense-workflow.html](docs/demo/aquasense-workflow.html)
+- **Live Web App (Offline PWA on GitHub Pages):** [https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/](https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/)
+- **Household Case (Rumah Umi · BM):** [?site=umi-home&lang=bm](https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/?site=umi-home&lang=bm) · **Commercial Hostel Demo:** [?site=kolej-b](https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/?site=kolej-b)
+- **2-Minute Commercial Demo Video (1080p MP4, `1:39`, single burned-in karaoke subtitle + transitions):** [docs/demo/aquasense-demo.mp4](docs/demo/aquasense-demo.mp4) · [SRT](docs/demo/aquasense-demo.srt) · [VTT](docs/demo/aquasense-demo.vtt) · [Submission Package](docs/demo/SUBMISSION_PACKAGE.md)
+- **Interactive Architecture Workflow (Archify Showcase 9/9):** [docs/demo/aquasense-workflow.html](docs/demo/aquasense-workflow.html)
 - **One real user's story & Phase 3 proof:** [docs/proof/REAL_USER_PROOF.md](docs/proof/REAL_USER_PROOF.md)
 - **Project plan & brainstorm:** [docs/AQUASENSE_PLAN.md](docs/AQUASENSE_PLAN.md)
 
@@ -33,7 +33,12 @@ AQUASENSE replaces that with a **10-second report loop with ownership, a scorebo
 2. **Own it:** the ticket gets an owner from the site roster and a status: `New → Acknowledged → In Progress → Blocked → Fixed`.
 3. **See it at a glance:** board shows open vs blocked, overdue highlighting (48h with no movement), escalation for blocked > 3 days, and per-ticket history.
 4. **The water hook — the twist:** every open ticket shows an **estimated litres-wasted counter climbing live**, priced in **ringgit at the real Air Selangor tariff**. Fix it, and the litres are **banked into a Litres Saved scoreboard**.
-5. **Bilingual & portable:** one-tap **`🇲🇾 BM / 🇬🇧 EN`** toggle for Malaysian households plus **`📤 Export / 📥 Import JSON`** session backup inside `⚙️ Roster` so a logbook can move across family phones without a backend.
+5. **Commercial Multi-Site & Facilities Pro:**
+   - **Multi-Site Portfolio Switcher:** Manage residential homes (`Rumah Umi`), campus hostels (`Asrama Kolej Blok B`), commercial F&B outlets (`Restoran Selera Kampung`), or create custom sites (`+ Add New Facility`).
+   - **5 Official SPAN Malaysian Tariffs:** `Air Selangor Domestic`, `Air Selangor Commercial (RM2.95–3.23/m³)`, `Ranhill SAJ Johor`, `PBA Penang`, and `PAIP Pahang`.
+   - **Plumber Dispatch & Audit Exports:** One-tap **WhatsApp SPAN Plumber Work-Order Dispatch**, **Printable PDF ESG Water Audit Report**, **CSV Ledger Export**, and portable **JSON Session Sync**.
+   - **Executive ESG & SLA Analytics:** Cross-site ringgit exposure (`RM/mo` & `RM/yr`), Mean Time to Repair (`MTTR`), 48h SLA health %, embodied water-treatment carbon avoided (`0.34 kg CO₂e/m³`), and installable **Offline-First PWA** (`manifest.webmanifest` + Service Worker).
+   - **Commercial SaaS Tiers:** `Home (RM0 forever)` · `Facility Pro (RM49/site/mo)` · `Enterprise Portfolio (RM299/mo)` *(all Pro features unlocked for ILMUcode evaluation)*.
 
 ### 🔍 Leak Detective — "bil air tinggi, tapi x dapat detect kat mane kebocoran"
 
@@ -70,7 +75,7 @@ No accounts, no server, no analytics. Photos and tickets stay in this browser's 
 
 ```bash
 npm install
-npm test        # 40 unit tests: water math, tariff, detective, i18n, session JSON & store
+npm test        # 44 unit tests: commercial tariffs, multi-site, analytics, work orders, water math, detective, i18n & store
 npm run dev     # Vite dev server
 npm run build   # Production bundle into dist/ (deployed via GitHub Pages)
 ```

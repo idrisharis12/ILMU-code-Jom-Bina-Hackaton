@@ -6,19 +6,20 @@
 
 ## 1. Work Link (Live Playtest URL — Section 9.1(1))
 
-- **Default Live App:** `https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/`
-- **Direct Preloaded Household Case (BM):** `https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/?case=umi&lang=bm`
-- **Uptime:** Static GitHub Pages build (zero server/DB expiry risk through **14 Dec 2026** and **Jan 2027 Finals**).
+- **Default Live App (Offline PWA):** `https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/`
+- **Direct Household Case (Rumah Umi · BM):** `https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/?site=umi-home&lang=bm`
+- **Commercial Facility Pro Demo (Hostel):** `https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/?site=kolej-b`
+- **Uptime:** Static GitHub Pages PWA build (zero server/DB expiry risk through **14 Dec 2026** and **Jan 2027 Finals**).
 
 ---
 
 ## 2. Demo Video (<= 2 Minutes — Section 9.1(3))
 
-- **Mastered File (v2 — Transitions + Word-Highlighted Subtitles):** `docs/demo/aquasense-demo.mp4`
-- **Subtitle Sidecars (for YouTube CC / Players):** `docs/demo/aquasense-demo.srt` · `docs/demo/aquasense-demo.vtt` (also muxed into the MP4 as an embedded `mov_text` soft-subtitle track alongside the burned-in word-highlighted karaoke captions)
-- **Specs:** `1920×1080` Full HD · `30 fps` · H.264 (`yuv420p`) + AAC `192 kbps` (`-16 LUFS` normalized) · **`1:55.7` (`115.67s`)** · `8.45 MB`
-- **Production Highlights:** Kinetic water-ripple hero intro, 5 fullscreen FFmpeg `xfade` scene transitions (`circleopen`, `smoothleft`, `smoothup`, `zoomin`, `smoothright`) with subtle transition chimes, `ui-motion` / `emilkowalski-motion` staggered card entrances, live Playwright choreography, validated Archify showcase diagram, and exact millisecond `WordBoundary` active-word highlighting (`Emerald` for Umi's BM quote, `Aqua` for narration).
-- **Upload Step:** Upload `docs/demo/aquasense-demo.mp4` (and optionally `docs/demo/aquasense-demo.srt`) as an Unlisted video on YouTube or directly to the portal video field, and paste the link on `https://hackathon.ilmu.ai`.
+- **Mastered File (v3 Commercial Pro — Single Burned-In Karaoke Subtitle + Transitions):** `docs/demo/aquasense-demo.mp4`
+- **Subtitle Sidecars (for YouTube CC only — NOT muxed into MP4 so players never double-render):** `docs/demo/aquasense-demo.srt` · `docs/demo/aquasense-demo.vtt`
+- **Specs:** `1920×1080` Full HD · `30 fps` · **2 streams only** (`h264 yuv420p` + `aac 192 kbps`, `-16 LUFS` normalized) · **`1:39.0` (`98.95s`)** · `9.15 MB`
+- **Production Highlights:** Kinetic water-ripple hero intro, 5 fullscreen FFmpeg `xfade` scene transitions (`circleopen`, `smoothleft`, `smoothup`, `zoomin`, `smoothright`) with transition chimes, live Desktop Commercial Workspace choreography (Rumah Umi → Multi-Tariff Detective → Multi-Site Hostel Pro + WhatsApp Work Orders → ESG Analytics + Archify Showcase Diagram → Commercial SaaS Plans), and single crisp burned-in `WordBoundary` active-word highlighting.
+- **Upload Step:** Upload `docs/demo/aquasense-demo.mp4` as an Unlisted video on YouTube (or directly to the portal video field) and paste the link on `https://hackathon.ilmu.ai`.
 
 ---
 
@@ -41,7 +42,7 @@
 **Links & Proof:**
 - Live Web App: https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/
 - Preloaded Rumah Umi Case (BM): https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/?case=umi&lang=bm
-- GitHub Repository (Build Week commits 1–7 Dec, 40/40 unit tests): https://github.com/idrisharis12/ILMU-code-Jom-Bina-Hackaton
+- GitHub Repository (Build Week commits 1–7 Dec, 44/44 unit tests): https://github.com/idrisharis12/ILMU-code-Jom-Bina-Hackaton
 - Phase 3 Real User Proof & Session JSON: https://github.com/idrisharis12/ILMU-code-Jom-Bina-Hackaton/blob/main/docs/proof/REAL_USER_PROOF.md
 - Interactive Workflow Diagram: https://github.com/idrisharis12/ILMU-code-Jom-Bina-Hackaton/blob/main/docs/demo/aquasense-workflow.html
 

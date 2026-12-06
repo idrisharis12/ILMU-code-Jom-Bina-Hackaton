@@ -1,0 +1,16 @@
+{
+  "name": "AQUASENSE — Water & Facilities Leak Intelligence",
+  "short_name": "AQUASENSE",
+  "description": "Offline-first Malaysian water leak logbook, SPAN multi-tariff Leak Detective, plumber dispatch, and ESG water audit platform.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#06131f",
+  "theme_color": "#06131f",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2306131f'/%3E%3Cpath d='M96 34c-26 36-44 60-44 84a44 44 0 0 0 88 0c0-24-18-48-44-84z' fill='%2338bdf8'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
