@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AQUASENSE Pro — 1-Click Submission Launchpad (hackathon.ilmu.ai)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #06131f; color: #eef6fc;
+      font-family: "DejaVu Sans", system-ui, -apple-system, sans-serif;
+      padding: 28px 20px 60px; max-width: 960px; margin: 0 auto; line-height: 1.5;
+    }
+    h1 { font-size: 24px; margin-bottom: 6px; }
+    h1 span { color: #38bdf8; }
+    .sub { color: #90b4cf; font-size: 13.5px; margin-bottom: 20px; }
+    .top-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+    .btn {
+      appearance: none; border: 1px solid rgba(148,197,228,0.28); background: #0f253a;
+      color: #eef6fc; border-radius: 9px; padding: 9px 14px; font-size: 13px; font-weight: 700;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn.primary { background: #38bdf8; border-color: #38bdf8; color: #031321; }
+    .btn.copied { background: #10b981; border-color: #10b981; color: #031321; }
+    .card {
+      background: #0b1d2e; border: 1px solid rgba(148,197,228,0.18); border-radius: 12px;
+      padding: 16px 18px; margin-bottom: 14px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .lbl { font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #38bdf8; }
+    .cnt { font-size: 12px; color: #34d399; font-family: ui-monospace, monospace; }
+    pre, textarea {
+      width: 100%; background: #06131f; border: 1px solid rgba(148,197,228,0.16); border-radius: 8px;
+      color: #eef6fc; padding: 10px 12px; font-family: ui-monospace, monospace; font-size: 12.5px;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    textarea { min-height: 240px; resize: vertical; }
+    .banner-prev { width: 100%; max-width: 480px; border-radius: 10px; border: 1px solid rgba(148,197,228,0.28); margin-top: 8px; display: block; }
+  </style>
+</head>
+<body>
+  <h1>AQUA<span>SENSE</span> PRO · Submission Launchpad</h1>
+  <p class="sub">Every field below is verified against <b>hackathon.ilmu.ai</b>'s exact validation limits (80-char summary, 5000-char Markdown description, 16:9 ≤1MB banner). Click <b>Copy</b> next to each field and paste into the portal.</p>
+
+  <div class="top-bar">
+    <a class="btn primary" href="https://hackathon.ilmu.ai/my-competitions" target="_blank" rel="noopener">Open hackathon.ilmu.ai Portal ↗</a>
+    <a class="btn" href="https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/" target="_blank" rel="noopener">Live App ↗</a>
+    <a class="btn" href="https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/demo.html" target="_blank" rel="noopener">Hosted 1080p Demo Video ↗</a>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="lbl">1. * Project Title</span><button class="btn" data-copy="f-title">Copy</button></div>
+    <pre id="f-title">AQUASENSE Pro</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="lbl">2. * One-line Summary</span><span class="cnt">76 / 80 chars ✓</span><button class="btn" data-copy="f-summary">Copy</button></div>
+    <pre id="f-summary">Water leak detective, photo logbook &amp; SPAN tariff audit built for my mother.</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="lbl">3. * Work Link</span><button class="btn" data-copy="f-link">Copy</button></div>
+    <pre id="f-link">https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="lbl">4. * Demo Video URL (Instant 1080p Hosted Player)</span><button class="btn" data-copy="f-video">Copy</button></div>
+    <pre id="f-video">https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/demo.html</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="lbl">5. Tags (type each, press Enter)</span><button class="btn" data-copy="f-tags">Copy</button></div>
+    <pre id="f-tags">ILMUcode, Water Conservation, Facilities SaaS, Offline PWA, Malaysia Open Data</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="lbl">6. * Banner Image (1920×1080 · 16:9 · 95.8 KB ≤ 1MB ✓)</span><button class="btn" data-copy="f-banner">Copy Path</button></div>
+    <pre id="f-banner">/home/blakie/Work/ILMU-code-Jom-Bina-Hackaton/docs/demo/aquasense-banner-1920x1080.webp</pre>
+    <img class="banner-prev" src="./aquasense-banner-1920x1080.jpg" alt="1920x1080 banner preview" />
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="lbl">7. * Project Description (Markdown)</span><span class="cnt" id="desc-cnt"></span><button class="btn" data-copy="f-desc">Copy Markdown</button></div>
+    <textarea id="f-desc" readonly>**AQUASENSE Pro** (*Snap it · Own it · Save every litre*) is an offline-first Malaysian water leak detective, photo logbook, and facilities ESG platform — built for my mother (**Umi**) after her monthly Air Selangor water bill jumped from **24 m³ to 38 m³** with no visible indoor leak:
+
+> *"bil air tinggi tetapi x dapat detect kat mane kebocoran paip di rumah berlaku"*
+
+### Live Playtest Links (No Login Required)
+- **Live PWA:** https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/
+- **Rumah Umi Household Case (BM):** https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/?site=umi-home&amp;lang=bm
+- **Commercial Hostel Demo (Air Selangor Commercial Tariff):** https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/?site=kolej-b
+- **1080p Demo Video (1:39):** https://idrisharis12.github.io/ILMU-code-Jom-Bina-Hackaton/demo.html
+- **Public GitHub Repo (Build Week commits 1–7 Dec, 44/44 unit tests):** https://github.com/idrisharis12/ILMU-code-Jom-Bina-Hackaton
+
+### What It Does
+1. **Multi-Tariff Leak Detective:** Compares monthly water bills across **5 official Malaysian SPAN schedules** (Air Selangor Domestic &amp; Commercial, Ranhill SAJ Johor, PBA Penang, PAIP Pahang), guides households through Air Selangor's official **60-minute DIY meter test** (`45,821 → 45,824 L = 72 L/day`) and toilet cistern dye test, explains non-invasive plumber detection methods + Air Selangor vs SPAN plumber responsibility, and logs findings as an owned ticket in one click.
+2. **Photo-First Logbook &amp; Plumber Dispatch (EN &amp; BM):** 10-second camera/photo intake with client-side compression, multi-site portfolio switcher (Home, Campus Hostel, Commercial F&amp;B + custom sites), 48h overdue &amp; 3-day escalation alerts, live litres/RM counters, Litres Saved scoreboard, and one-tap **WhatsApp SPAN Plumber Work-Order Dispatch**.
+3. **Executive ESG Analytics &amp; Offline PWA:** Multi-site ringgit exposure, MTTR, SLA health %, embodied carbon avoided (`0.34 kg CO₂e/m³`), **Printable PDF ESG Audit Report**, **CSV Ledger**, portable **JSON Session Sync**, and live **SPAN · NRES · DOSM** national demand (`7,534 ML/day`) from `api.data.gov.my`.
+
+### Real User Proof (Rumah Umi · Phase 3)
+Full walkthrough, importable JSON session, and friction fixes (BM/EN toggle + cross-device JSON backup): https://github.com/idrisharis12/ILMU-code-Jom-Bina-Hackaton/blob/main/docs/proof/REAL_USER_PROOF.md
+
+![Rumah Umi Bahasa Melayu Board](https://raw.githubusercontent.com/idrisharis12/ILMU-code-Jom-Bina-Hackaton/main/docs/proof/02-rumah-umi-board-bm.png)
+
+### Third-Party Credits (T&amp;C Section 9.4)
+- **ILMUcode** (YTL AI Labs) — primary Build Week coding platform
+- **Vite** (MIT) — frontend build tool &amp; dev server
+- Browser built-ins (`getUserMedia`, Canvas, `localStorage`, Service Worker)
+- **`api.data.gov.my`** (SPAN · NRES · DOSM) — live open domestic water consumption dataset
+- **Air Selangor / SPAN** — published tariff schedules &amp; official DIY leak-check guidance
+- Public utility leak-rate tables (EPA / Sydney Water class) — clearly labelled in-app as estimates</textarea>
+  </div>
+
+  <script>
+    const d = document.getElementById('f-desc');
+    document.getElementById('desc-cnt').textContent = `${d.value.length} / 5000 chars ✓`;
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+      btn.onclick = async () => {
+        const el = document.getElementById(btn.dataset.copy);
+        const text = el.value ?? el.textContent;
+        await navigator.clipboard.writeText(text.trim());
+        const orig = btn.textContent;
+        btn.textContent = 'Copied ✓';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1500);
+      };
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AQUASENSE Pro — 2-Minute Official Demo Video</title>
+  <meta name="theme-color" content="#06131f" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      background: radial-gradient(circle at 20% 10%, #0b3354 0%, #06131f 55%, #030a12 100%);
+      color: #eef6fc;
+      font-family: "DejaVu Sans", system-ui, -apple-system, sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px 18px 40px;
+    }
+    .wrap { width: 100%; max-width: 1120px; display: flex; flex-direction: column; gap: 16px; }
+    .head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .title { font-size: 20px; font-weight: 800; }
+    .title span { color: #38bdf8; }
+    .meta { font-size: 13px; color: #90b4cf; margin-top: 2px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      text-decoration: none; font-size: 13px; font-weight: 700;
+      padding: 8px 14px; border-radius: 9px; border: 1px solid rgba(148, 197, 228, 0.22);
+      background: #0f253a; color: #eef6fc;
+    }
+    .btn.primary { background: #38bdf8; border-color: #38bdf8; color: #031321; }
+    video {
+      width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #020910;
+      border: 1px solid rgba(148, 197, 228, 0.25);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="title">AQUA<span>SENSE</span> PRO · Official Demo Video (1:39)</div>
+        <div class="meta">ILMUcode: Jom Bina Hackathon 2026 · Team 6ix7even (@idrisharis12)</div>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="./">Launch Live App</a>
+        <a class="btn" href="./?site=umi-home&lang=bm">Rumah Umi (BM)</a>
+        <a class="btn" href="./?site=kolej-b">Hostel Pro Demo</a>
+        <a class="btn" href="https://github.com/idrisharis12/ILMU-code-Jom-Bina-Hackaton" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </div>
+    <video controls autoplay playsinline preload="metadata" src="./aquasense-demo.mp4"></video>
+  </div>
+</body>
+</html>
